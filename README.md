@@ -85,6 +85,14 @@ Google : URL de redirection `https://VOTRE-DOMAINE/api/auth/callback/google` (en
 4. Lancez (ou relancez) le déploiement. En production, le build crée les tables et la banque de questions. Si le premier déploiement a échoué faute de base, relancez-le après l'étape 3.
 5. La génération du rapport peut durer jusqu'à 300 secondes : activez « Fluid compute » s'il ne l'est pas.
 
+## Voix naturelles (facultatif)
+
+1. Sur [portal.azure.com](https://portal.azure.com), créez une ressource **Speech** (le niveau gratuit F0 suffit pour essayer).
+2. Dans « Keys and Endpoint », copiez une clé et la région (ex. `westeurope`).
+3. Renseignez `AZURE_SPEECH_KEY` et `AZURE_SPEECH_REGION` dans `.env` et sur Vercel, puis redémarrez.
+
+Sans ces variables, ou si Azure ne répond pas, l'application utilise la voix du navigateur.
+
 ## Tests
 
 ```bash
