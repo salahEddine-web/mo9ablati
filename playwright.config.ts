@@ -14,6 +14,6 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 120_000,
     // Les tests n'appellent jamais la vraie API.
-    env: { AI_FAKE: "1", DAILY_INTERVIEW_QUOTA: "3", BLOB_READ_WRITE_TOKEN: "", AZURE_SPEECH_KEY: "" },
+    env: { AI_FAKE: "1", AI_PROVIDER: "", DAILY_INTERVIEW_QUOTA: "3", BLOB_READ_WRITE_TOKEN: "", AZURE_SPEECH_KEY: "" },
   },
 });
