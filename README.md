@@ -76,11 +76,14 @@ Google : URL de redirection `https://VOTRE-DOMAINE/api/auth/callback/google` (en
 
 ## Déploiement sur Vercel
 
-1. Mettez le projet sur un dépôt GitHub **privé** (le fichier `.env` est exclu par `.gitignore`), puis importez-le dans Vercel.
-2. Ajoutez une base PostgreSQL (Neon via le Marketplace Vercel) et un stockage **Blob privé**.
-3. Renseignez les variables : `DATABASE_URL`, `AUTH_SECRET`, `ANTHROPIC_API_KEY`, `BLOB_READ_WRITE_TOKEN`, puis Google si besoin.
-4. Depuis votre PC, avec la `DATABASE_URL` de production dans `.env` : `npm run db:deploy` puis `npm run db:seed` (sans `SEED_DEMO`).
-5. Déployez. La génération du rapport est limitée à 300 secondes : activez « Fluid compute » si votre projet ne l'a pas.
+1. Sur [vercel.com/new](https://vercel.com/new), connectez GitHub et importez le dépôt `mo9ablati`.
+2. Avant de déployer, ajoutez les variables :
+   - `AUTH_SECRET` : un secret généré (voir l'installation) ;
+   - `ANTHROPIC_API_KEY` : votre clé. L'IA simulée est désactivée sur Vercel, les entretiens ne marchent donc pas sans clé ;
+   - `ADMIN_EMAIL` et `ADMIN_PASSWORD` (facultatif, 10 caractères minimum).
+3. Dans l'onglet **Storage** du projet, ajoutez une base **Neon (PostgreSQL)** et un stockage **Blob privé**, reliés au projet. Vérifiez dans les variables que `DATABASE_URL` et `BLOB_READ_WRITE_TOKEN` existent.
+4. Lancez (ou relancez) le déploiement. En production, le build crée les tables et la banque de questions. Si le premier déploiement a échoué faute de base, relancez-le après l'étape 3.
+5. La génération du rapport peut durer jusqu'à 300 secondes : activez « Fluid compute » s'il ne l'est pas.
 
 ## Tests
 
