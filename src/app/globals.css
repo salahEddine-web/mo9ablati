@@ -3,29 +3,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fbf8f2;
-  --foreground: #1c2a25;
-  --card: #ffffff;
-  --muted: #f2ece0;
-  --muted-foreground: #55635e;
-  --border: #e2d9c8;
-  --primary: #047857;
+  --background: #faf5e9;
+  --foreground: #14281f;
+  --card: #fffdf8;
+  --muted: #f3ead4;
+  --muted-foreground: #52625a;
+  --border: #e9dcbd;
+  --primary: #05694c;
   --primary-foreground: #ffffff;
-  --accent: #e9d3a8;
-  --accent-foreground: #3b2f14;
+  --accent: #f6c65b;
+  --accent-foreground: #3b2a05;
   --danger: #b91c1c;
 }
 .dark {
-  --background: #0e1714;
-  --foreground: #e9f0ec;
-  --card: #15211d;
-  --muted: #1d2b26;
-  --muted-foreground: #a7b8b1;
-  --border: #2c3d37;
-  --primary: #34d399;
-  --primary-foreground: #052e21;
-  --accent: #6b5a34;
-  --accent-foreground: #fbf1da;
+  --background: #0a1813;
+  --foreground: #eef4ef;
+  --card: #11241d;
+  --muted: #1a3129;
+  --muted-foreground: #a8bbb2;
+  --border: #27443a;
+  --primary: #3ddc9f;
+  --primary-foreground: #04281c;
+  --accent: #e8b24a;
+  --accent-foreground: #241803;
   --danger: #fca5a5;
 }
 @theme inline {
@@ -51,8 +51,32 @@ body {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
+/* Étoiles à huit branches, inspirées du zellige. */
+.zellige {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-opacity='.16' d='M12 12h24v24H12zM24 7l17 17-17 17L7 24zM0 0l7 7M48 0l-7 7M0 48l7-7M48 48l-7-7'/%3E%3C/svg%3E"), linear-gradient(135deg, #064433, #05694c 55%, #0f766e);
+  color: #fff;
+}
+.zellige-strip {
+  height: 6px;
+  background: repeating-linear-gradient(135deg, #05694c 0 12px, #f6c65b 12px 24px, #0f766e 24px 36px, #c2571f 36px 48px);
+}
+.zellige :focus-visible { outline-color: #f6c65b; }
+progress {
+  appearance: none;
+  display: block;
+  height: 0.6rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  background: var(--muted);
+}
+progress::-webkit-progress-bar { background: var(--muted); }
+progress::-webkit-progress-value { background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 99px; }
+progress::-moz-progress-bar { background: var(--primary); border-radius: 99px; }
+[dir="rtl"] progress::-webkit-progress-value { background: linear-gradient(270deg, var(--primary), var(--accent)); }
 @media print {
   :root, .dark { --background: #fff; --foreground: #000; --card: #fff; --muted: #f4f4f4; --muted-foreground: #333; --primary: #047857; }
-  header, footer, .no-print { display: none !important; }
+  .zellige { background: none !important; color: #000 !important; }
+  .zellige-strip, header, footer, .no-print { display: none !important; }
   section { break-inside: avoid; }
 }
