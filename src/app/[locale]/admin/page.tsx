@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { toggleDisabled, toggleRole } from "@/app/actions/admin";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Title } from "@/components/ui/card";
+import { Badge, Card, Hero } from "@/components/ui/card";
 import { db } from "@/server/db";
 import { requireAdmin } from "@/server/guard";
 
@@ -16,7 +16,7 @@ export default async function Users() {
   });
   return (
     <div className="space-y-3">
-      <Title>{t("admin.users")}</Title>
+      <Hero title={t("admin.users")} />
       {users.map((u) => (
         <Card key={u.id} className="flex flex-wrap items-center justify-between gap-2">
           <div>
