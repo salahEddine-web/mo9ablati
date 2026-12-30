@@ -181,6 +181,9 @@ export function InterviewRoom(props: Props) {
             )}
           </Card>
           </div>
+          {voiceMode && voice.noVoice && (
+            <p role="status" className="rounded-2xl bg-accent p-3 text-sm text-accent-foreground">{t("voice.noVoice")}</p>
+          )}
           {error && (
             <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
               <p>{t(`error.${error}`)}</p>
