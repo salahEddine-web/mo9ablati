@@ -1,0 +1,384 @@
+// Mo9ablati — schéma de données (Prisma 7, PostgreSQL)
+// L'URL de connexion est définie dans prisma.config.ts, pas ici.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Énumérations ─────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UiLocale {
+  fr
+  ar
+  en
+}
+
+enum InterviewLanguage {
+  FR
+  AR
+  DARIJA
+  EN
+}
+
+enum EducationLevel {
+  BAC
+  BAC_2
+  BAC_3
+  BAC_5
+  DOCTORAT
+  AUTRE
+}
+
+enum ExperienceLevel {
+  NONE
+  LESS_THAN_1
+  FROM_1_TO_3
+  FROM_3_TO_5
+  MORE_THAN_5
+}
+
+enum InterviewKind {
+  SIMULATION // entretien complet, avec rapport
+  TARGETED // entraînement ciblé après un refus ou une faiblesse
+  PRACTICE // exercice isolé, réponses refaisables et comparables
+}
+
+enum InterviewType {
+  RH
+  TECHNIQUE
+  COMPORTEMENTAL
+  MIXTE
+}
+
+enum Difficulty {
+  DEBUTANT
+  INTERMEDIAIRE
+  AVANCE
+}
+
+enum RecruiterStyle {
+  BIENVEILLANT
+  NEUTRE
+  EXIGEANT
+}
+
+enum InterviewMode {
+  TEXT
+  VOICE
+}
+
+enum InterviewStatus {
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  ABANDONED
+}
+
+enum ReportStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+enum Decision {
+  RETENU
+  A_REVOIR
+  REFUSE
+}
+
+enum ExerciseKind {
+  QUESTION
+  PRESENTATION // « Parlez-moi de vous »
+  DEFAUTS
+  SALAIRE
+  STAR
+}
+
+enum AiOperation {
+  RECRUITER
+  EVALUATION
+  PRACTICE_FEEDBACK
+  REFUSAL_ANALYSIS
+}
+
+enum AiStatus {
+  OK
+  INVALID_OUTPUT
+  REFUSED
+  ERROR
+}
+
+// ─────────────────────────── Authentification ───────────────────────────
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String    @unique
+  emailVerified  DateTime?
+  image          String?
+  passwordHash   String? // null pour un compte Google seul
+  role           Role      @default(USER)
+  locale         UiLocale  @default(fr)
+  timezone       String    @default("Africa/Casablanca") // quota et série de jours
+  sessionVersion Int       @default(0) // incrémenté pour révoquer les JWT
+  disabledAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  accounts        Account[]
+  profile         Profile?
+  resumes         Resume[]
+  interviews      Interview[]
+  refusalAnalyses RefusalAnalysis[]
+  usageLogs       UsageLog[]
+
+  @@index([createdAt])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+// Pas de table Session : le fournisseur e-mail/mot de passe d'Auth.js impose
+// des sessions JWT.
+
+// ─────────────────────────────── Profil et CV ───────────────────────────
+
+model Profile {
+  id                String            @id @default(cuid())
+  userId            String            @unique
+  field             String
+  educationLevel    EducationLevel
+  experienceLevel   ExperienceLevel
+  targetRole        String
+  preferredLanguage InterviewLanguage @default(FR)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Resume {
+  id            String   @id @default(cuid())
+  userId        String
+  fileName      String
+  storageKey    String   @unique // fichier privé, jamais d'URL publique
+  sizeBytes     Int
+  extractedText String
+  correctedText String? // version corrigée par l'utilisateur, prioritaire
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviews Interview[]
+
+  @@index([userId, isActive])
+}
+
+// ──────────────────────────────── Entretiens ────────────────────────────
+
+model Interview {
+  id                String            @id @default(cuid())
+  userId            String
+  kind              InterviewKind     @default(SIMULATION)
+  resumeId          String?
+  refusalAnalysisId String?
+  role              String
+  company           String?
+  jobOffer          String?
+  // Copie du CV au lancement : modifier le CV ne change pas un entretien passé.
+  resumeSnapshot    String?
+  type              InterviewType
+  difficulty        Difficulty
+  style             RecruiterStyle
+  language          InterviewLanguage
+  mode              InterviewMode     @default(TEXT)
+  plannedQuestions  Int // 5, 10 ou 15 questions principales (1 en PRACTICE)
+  status            InterviewStatus   @default(IN_PROGRESS)
+  // Minuteur calculé côté serveur
+  startedAt         DateTime          @default(now())
+  pausedAt          DateTime?
+  pausedSeconds     Int               @default(0)
+  completedAt       DateTime?
+  draftAnswer       String? // brouillon sauvegardé automatiquement
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume          Resume?          @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  refusalAnalysis RefusalAnalysis? @relation(fields: [refusalAnalysisId], references: [id], onDelete: SetNull)
+  questions       Question[]
+  report          Report?
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+  @@index([resumeId])
+  @@index([refusalAnalysisId])
+}
+
+model Question {
+  id          String   @id @default(cuid())
+  interviewId String
+  position    Int // ordre d'affichage, relances comprises
+  text        String
+  isFollowUp  Boolean  @default(false)
+  parentId    String?
+  bankItemId  String?
+  createdAt   DateTime @default(now())
+
+  interview Interview     @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  parent    Question?     @relation("FollowUp", fields: [parentId], references: [id], onDelete: Cascade)
+  followUps Question[]    @relation("FollowUp")
+  bankItem  QuestionBank? @relation(fields: [bankItemId], references: [id], onDelete: SetNull)
+  answers   Answer[]
+
+  @@unique([interviewId, position]) // empêche les doublons (double clic, rechargement)
+  @@index([parentId])
+  @@index([bankItemId])
+}
+
+model Answer {
+  id              String   @id @default(cuid())
+  questionId      String
+  attempt         Int      @default(1) // > 1 uniquement en PRACTICE
+  content         String
+  viaVoice        Boolean  @default(false)
+  durationSeconds Int?
+  // Retour par question (points forts, faibles, citation, version améliorée),
+  // validé par Zod avant écriture.
+  evaluation      Json?
+  score           Int?
+  createdAt       DateTime @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, attempt])
+  @@index([createdAt])
+}
+
+model Report {
+  id              String       @id @default(cuid())
+  interviewId     String       @unique
+  status          ReportStatus @default(PENDING)
+  errorCode       String?
+  globalScore     Int? // calculé par le serveur à partir des critères
+  relevance       Int?
+  clarity         Int?
+  structure       Int?
+  examples        Int?
+  motivation      Int?
+  technical       Int? // null si non évalué (entretien RH par exemple)
+  decision        Decision?
+  decisionReasons String[]
+  weaknessTags    String[] // vocabulaire fermé, pour les faiblesses récurrentes
+  priorities      Json?
+  actionPlan      Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  interview Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────── Banque et refus ────────────────────────────
+
+model QuestionBank {
+  id         String            @id @default(cuid())
+  field      String
+  type       InterviewType
+  difficulty Difficulty
+  language   InterviewLanguage
+  kind       ExerciseKind      @default(QUESTION)
+  text       String
+  tips       String?
+  isActive   Boolean           @default(true)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  questions Question[]
+
+  @@index([language, isActive, field, type, difficulty])
+  @@index([kind, language])
+}
+
+model RefusalAnalysis {
+  id            String            @id @default(cuid())
+  userId        String
+  language      InterviewLanguage
+  role          String?
+  description   String? // récit de l'entretien
+  rejectionMail String?
+  hypotheses    Json? // [{ cause, pourquoi, confiance, tag }]
+  focusTags     String[]
+  followUpMail  String?
+  createdAt     DateTime          @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviews Interview[]
+
+  @@index([userId, createdAt])
+}
+
+// ──────────────────────────── Exploitation ──────────────────────────────
+
+// Aucun contenu utilisateur ici. userId passe à null à la suppression du compte
+// pour conserver des totaux de coût anonymes.
+model UsageLog {
+  id               String      @id @default(cuid())
+  userId           String?
+  interviewId      String? // simple référence, sans relation
+  operation        AiOperation
+  status           AiStatus
+  model            String
+  inputTokens      Int         @default(0)
+  outputTokens     Int         @default(0)
+  cacheReadTokens  Int         @default(0)
+  cacheWriteTokens Int         @default(0)
+  costMicroUsd     Int         @default(0) // entier : pas d'erreur d'arrondi
+  latencyMs        Int         @default(0)
+  requestId        String?
+  createdAt        DateTime    @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([createdAt, operation])
+}
+
+// Compteurs à fenêtre fixe (limite de débit et quota journalier), sans Redis.
+model RateLimit {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+  expiresAt   DateTime
+
+  @@id([key, windowStart])
+  @@index([expiresAt])
+}

@@ -1,0 +1,62 @@
+import { getTranslations } from "next-intl/server";
+import { practise } from "@/app/actions/user";
+import { ActionForm } from "@/components/app/action-form";
+import { Button } from "@/components/ui/button";
+import { Badge, Card, Empty, Title } from "@/components/ui/card";
+import { Field, Select } from "@/components/ui/field";
+import { DIFFICULTIES, EXERCISES, LANGUAGES, TYPES } from "@/lib/options";
+import { db } from "@/server/db";
+import { requireUser } from "@/server/guard";
+
+export default async function Practice({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const user = await requireUser();
+  const t = await getTranslations();
+  const q = await searchParams;
+  const profile = await db.profile.findUnique({ where: { userId: user.id } });
+  const pick = <T extends string>(list: readonly T[], v: string | undefined) => list.find((x) => x === v);
+  const language = pick(LANGUAGES, q.language) ?? profile?.preferredLanguage ?? "FR";
+  const items = await db.questionBank.findMany({
+    where: {
+      isActive: true,
+      language,
+      kind: pick(EXERCISES, q.kind),
+      type: pick(TYPES, q.type),
+      difficulty: pick(DIFFICULTIES, q.difficulty),
+      field: q.field || undefined,
+    },
+    orderBy: [{ kind: "asc" }, { difficulty: "asc" }],
+    take: 60,
+  });
+  const fields = await db.questionBank.findMany({ where: { isActive: true, language }, distinct: ["field"], select: { field: true } });
+  const select = (name: string, label: string, values: readonly string[], value: string | undefined, all = true) => (
+    <Field label={label}>
+      <Select name={name} defaultValue={value ?? ""}>
+        {all && <option value="">{t("common.all")}</option>}
+        {values.map((v) => <option key={v} value={v}>{name === "field" ? v : t(`opt.${v}`)}</option>)}
+      </Select>
+    </Field>
+  );
+  return (
+    <div className="space-y-4">
+      <Title>{t("practice.title")}</Title>
+      <p className="text-sm text-muted-foreground">{t("practice.star")}</p>
+      <form className="grid items-end gap-3 sm:grid-cols-3">
+        {select("language", t("setup.language"), LANGUAGES, language, false)}
+        {select("field", t("profile.field"), fields.map((f) => f.field), q.field)}
+        {select("type", t("setup.type"), TYPES, q.type)}
+        {select("difficulty", t("setup.difficulty"), DIFFICULTIES, q.difficulty)}
+        {select("kind", t("practice.kind"), EXERCISES, q.kind)}
+        <Button variant="outline">{t("common.filter")}</Button>
+      </form>
+      {items.length === 0 && <Empty>{t("common.empty")}</Empty>}
+      {items.map((item) => (
+        <Card key={item.id} className="space-y-3">
+          <div className="flex flex-wrap gap-2"><Badge>{t(`opt.${item.kind}`)}</Badge><Badge>{t(`opt.${item.difficulty}`)}</Badge><Badge>{item.field}</Badge></div>
+          <p className="font-medium" dir="auto">{item.text}</p>
+          {item.tips && <p className="text-sm text-muted-foreground" dir="auto">{item.tips}</p>}
+          <ActionForm action={practise} submit={t("practice.try")}><input type="hidden" name="bankItemId" value={item.id} /></ActionForm>
+        </Card>
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fbf8f2;
+  --foreground: #1c2a25;
+  --card: #ffffff;
+  --muted: #f2ece0;
+  --muted-foreground: #55635e;
+  --border: #e2d9c8;
+  --primary: #047857;
+  --primary-foreground: #ffffff;
+  --accent: #e9d3a8;
+  --accent-foreground: #3b2f14;
+  --danger: #b91c1c;
+}
+.dark {
+  --background: #0e1714;
+  --foreground: #e9f0ec;
+  --card: #15211d;
+  --muted: #1d2b26;
+  --muted-foreground: #a7b8b1;
+  --border: #2c3d37;
+  --primary: #34d399;
+  --primary-foreground: #052e21;
+  --accent: #6b5a34;
+  --accent-foreground: #fbf1da;
+  --danger: #fca5a5;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+@media print {
+  :root, .dark { --background: #fff; --foreground: #000; --card: #fff; --muted: #f4f4f4; --muted-foreground: #333; --primary: #047857; }
+  header, footer, .no-print { display: none !important; }
+  section { break-inside: avoid; }
+}
