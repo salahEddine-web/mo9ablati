@@ -85,6 +85,14 @@ Google : URL de redirection `https://VOTRE-DOMAINE/api/auth/callback/google` (en
 4. Lancez (ou relancez) le déploiement. En production, le build crée les tables et la banque de questions. Si le premier déploiement a échoué faute de base, relancez-le après l'étape 3.
 5. La génération du rapport peut durer jusqu'à 300 secondes : activez « Fluid compute » s'il ne l'est pas.
 
+## IA gratuite avec Gemini (facultatif)
+
+1. Créez une clé sur [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+2. Dans `.env` (et sur Vercel) : `AI_PROVIDER="gemini"`, `GEMINI_API_KEY="..."`, et en local `AI_FAKE=0`.
+3. Redémarrez.
+
+L'offre gratuite limite le nombre de requêtes, et Google peut utiliser les données envoyées (CV, réponses) pour améliorer ses produits. Si le quota de `gemini-flash-latest` est trop court, essayez `GEMINI_MODEL="gemini-flash-lite-latest"`. Les conditions de l'API Gemini exigent des utilisateurs majeurs. Pour revenir à Claude, videz `AI_PROVIDER`.
+
 ## Voix naturelles (facultatif)
 
 1. Sur [portal.azure.com](https://portal.azure.com), créez une ressource **Speech** (le niveau gratuit F0 suffit pour essayer).
