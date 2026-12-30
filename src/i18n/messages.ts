@@ -124,6 +124,8 @@ export const MESSAGES = {
   "report.disclaimer": ["Cette évaluation est un entraînement, pas une prédiction d'embauche.", "هذا التقييم تدريب وليس توقعاً للتوظيف.", "This assessment is practice, not a hiring prediction."],
   "report.na": ["Non évalué", "غير مقيَّم", "Not assessed"],
 
+  "dash.hero": ["Prêt pour votre prochain entretien ?", "هل أنت مستعد لمقابلتك القادمة؟", "Ready for your next interview?"],
+  "dash.last": ["Dernier score", "آخر نتيجة", "Latest score"],
   "dash.history": ["Historique", "السجل", "History"],
   "dash.trend": ["Évolution des scores", "تطور النتائج", "Score trend"],
   "dash.weak": ["Points faibles récurrents", "نقاط الضعف المتكررة", "Recurring weaknesses"],
