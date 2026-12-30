@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { targetedTraining } from "@/app/actions/user";
 import { ActionForm } from "@/components/app/action-form";
-import { Badge, Card, Subtitle, Title } from "@/components/ui/card";
+import { Badge, Card, Subtitle, Hero } from "@/components/ui/card";
 import { requireUser } from "@/server/guard";
 import { orNotFound } from "@/server/page";
 import { getRefusal } from "@/server/services/refusal";
@@ -16,7 +16,7 @@ export default async function Refusal({ params }: { params: Promise<{ locale: st
   const t = await getTranslations();
   return (
     <div className="space-y-4">
-      <Title>{t("refusal.hypotheses")}</Title>
+      <Hero title={t("refusal.hypotheses")} />
       {shape.parse(analysis.hypotheses).map((h, i) => (
         <Card key={i} className="space-y-2">
           <Subtitle dir="auto">{h.cause}</Subtitle>
