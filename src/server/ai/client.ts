@@ -5,8 +5,10 @@ import type { z } from "zod";
 import type { AiOperation, AiStatus } from "@/generated/prisma/enums";
 import { db } from "../db";
 import { AppError } from "../errors";
+import { gemini, GeminiError, geminiModel, type GeminiResult } from "./gemini";
 
 export const isFakeAi = () => process.env.AI_FAKE === "1" && !process.env.VERCEL;
+const geminiEnabled = () => process.env.AI_PROVIDER === "gemini";
 export const recruiterModel = () => process.env.AI_MODEL_RECRUITER || "claude-opus-5-6";
 export const evaluatorModel = () => process.env.AI_MODEL_EVALUATOR || "claude-opus-5-6";
 
@@ -27,7 +29,8 @@ export type Context = { userId: string; interviewId?: string; operation: AiOpera
 type Usage = { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };
 
 async function logUsage(ctx: Context, model: string, status: AiStatus, startedAt: number, usage?: Usage, requestId?: string | null) {
-  const [input, output, read] = PRICES[model] ?? [4, 20, 0.2];
+  // Gemini est utilisé sur son offre gratuite : coût non compté.
+  const [input, output, read] = model.startsWith("gemini") ? [0, 0, 0] : (PRICES[model] ?? [4, 20, 0.2]);
   const inputTokens = usage?.input_tokens ?? 0;
   const outputTokens = usage?.output_tokens ?? 0;
   const cacheReadTokens = usage?.cache_read_input_tokens ?? 0;
@@ -49,6 +52,66 @@ async function logUsage(ctx: Context, model: string, status: AiStatus, startedAt
   });
 }
 
+const blocked = (finish: string | null) => /SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(finish ?? "");
+
+function geminiFailure(error: unknown) {
+  const status = error instanceof GeminiError ? error.status : 0;
+  console.error("Erreur API Gemini", status || error);
+  return status === 429 ? new AppError("rate", 429) : new AppError("ai", 502);
+}
+
+const plain = (content: Anthropic.Beta.BetaMessageParam["content"]) =>
+  typeof content === "string" ? content : (content ?? []).map((b) => (b.type === "text" ? b.text : "")).join("");
+
+async function geminiStream(ctx: Context, system: string, messages: Anthropic.Beta.BetaMessageParam[], onDelta: (text: string) => void) {
+  const startedAt = Date.now();
+  let status: AiStatus = "ERROR";
+  let result: GeminiResult | undefined;
+  try {
+    result = await gemini(system, messages.map((m) => ({ role: m.role === "assistant" ? "assistant" as const : "user" as const, text: plain(m.content) })), { onDelta });
+    if (blocked(result.finish) || !result.text) {
+      status = "REFUSED";
+      throw new AppError("ai", 502);
+    }
+    status = "OK";
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw geminiFailure(error);
+  } finally {
+    await logUsage(ctx, geminiModel(), status, startedAt, result?.usage);
+  }
+}
+
+async function geminiStructured<S extends z.ZodType>(ctx: Context, system: string, content: string, schema: S): Promise<z.infer<S>> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const startedAt = Date.now();
+    let status: AiStatus = "ERROR";
+    let result: GeminiResult | undefined;
+    try {
+      result = await gemini(system, [{ role: "user", text: content }], { schema });
+      if (blocked(result.finish)) status = "REFUSED";
+      else {
+        let json: unknown;
+        try {
+          json = JSON.parse(result.text);
+        } catch {}
+        const parsed = result.finish === "STOP" ? schema.safeParse(json) : null;
+        if (parsed?.success) {
+          status = "OK";
+          return parsed.data;
+        }
+        status = "INVALID_OUTPUT";
+      }
+    } catch (error) {
+      throw geminiFailure(error);
+    } finally {
+      await logUsage(ctx, geminiModel(), status, startedAt, result?.usage);
+    }
+    if (status === "REFUSED") break;
+  }
+  throw new AppError("ai", 502);
+}
+
 /** Texte du recruteur, en streaming. */
 export async function streamText(
   ctx: Context,
@@ -56,6 +119,7 @@ export async function streamText(
   messages: Anthropic.Beta.BetaMessageParam[],
   onDelta: (text: string) => void,
 ): Promise<void> {
+  if (geminiEnabled()) return geminiStream(ctx, system, messages, onDelta);
   const model = recruiterModel();
   const startedAt = Date.now();
   let status: AiStatus = "ERROR";
@@ -91,6 +155,7 @@ export async function streamText(
 
 /** Sortie JSON validée par Zod : une seconde tentative, puis une erreur claire. */
 export async function structured<S extends z.ZodType>(ctx: Context, system: string, content: string, schema: S): Promise<z.infer<S>> {
+  if (geminiEnabled()) return geminiStructured(ctx, system, content, schema);
   const model = evaluatorModel();
   for (let attempt = 1; attempt <= 2; attempt++) {
     const startedAt = Date.now();
