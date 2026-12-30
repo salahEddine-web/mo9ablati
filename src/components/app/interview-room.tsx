@@ -100,7 +100,7 @@ export function InterviewRoom(props: Props) {
     });
     if (voiceMode && spoken.current !== last.id) {
       spoken.current = last.id;
-      voice.speak(last.text);
+      void voice.speak(last.text, { interviewId: id, questionId: last.id });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- uniquement quand la question change
   }, [last?.id]);
@@ -140,7 +140,7 @@ export function InterviewRoom(props: Props) {
         <div className="flex items-center gap-2">
           <time className="tabular-nums" dir="ltr">{clock(elapsed)}</time>
           {!completed && (
-            <Button variant="outline" disabled={pending || busy} onClick={() => startTransition(() => pauseInterview(id, !paused))}>
+            <Button variant="outline" disabled={pending || busy} onClick={() => { voice.stop(); startTransition(() => pauseInterview(id, !paused)); }}>
               {paused ? t("room.resume") : t("room.pause")}
             </Button>
           )}
@@ -177,7 +177,7 @@ export function InterviewRoom(props: Props) {
             {open?.isFollowUp && <Badge className="mb-2">{t("room.followUp")}</Badge>}
             <p className="text-lg font-medium" dir="auto">{open?.text ?? (streamed || t("room.thinking"))}</p>
             {voiceMode && open && (
-              <Button variant="ghost" className="mt-2" onClick={() => voice.speak(open.text)}>{t("voice.listen")}</Button>
+              <Button variant="ghost" className="mt-2" onClick={() => void voice.speak(open.text, { interviewId: id, questionId: open.id })}>{t("voice.listen")}</Button>
             )}
           </Card>
           </div>

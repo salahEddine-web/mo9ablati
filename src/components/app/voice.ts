@@ -27,18 +27,26 @@ export function useVoice(language: Language, onText: (text: string) => void) {
   const [noVoice, setNoVoice] = useState(false);
   const recognition = useRef<Recognition | null>(null);
   const callback = useRef(onText);
+  const player = useRef<HTMLAudioElement | null>(null);
+  const turn = useRef(0);
   useEffect(() => {
     callback.current = onText;
   });
-  useEffect(() => () => {
-    recognition.current?.stop();
+  // Coupe toute lecture en cours, y compris une voix encore en chargement.
+  const silence = useCallback(() => {
+    turn.current++;
+    player.current?.pause();
     window.speechSynthesis?.cancel();
   }, []);
+  useEffect(() => () => {
+    recognition.current?.stop();
+    silence();
+  }, [silence]);
 
   const start = useCallback(() => {
     const Class = recognitionClass();
     if (!Class) return;
-    window.speechSynthesis?.cancel();
+    silence();
     const r = new Class();
     r.lang = SPEECH_LANG[language];
     r.continuous = true;
@@ -58,11 +66,14 @@ export function useVoice(language: Language, onText: (text: string) => void) {
     setFailed(false);
     setListening(true);
     r.start();
-  }, [language]);
+  }, [language, silence]);
 
-  const stop = useCallback(() => recognition.current?.stop(), []);
+  const stop = useCallback(() => {
+    silence();
+    recognition.current?.stop();
+  }, [silence]);
 
-  const speak = useCallback(
+  const browserSpeak = useCallback(
     (text: string) => {
       const synth = window.speechSynthesis;
       if (!synth) return setNoVoice(true);
@@ -90,6 +101,39 @@ export function useVoice(language: Language, onText: (text: string) => void) {
       setTimeout(say, 1000);
     },
     [language],
+  );
+
+  /** Voix Azure si le serveur la fournit, sinon voix du navigateur. */
+  const speak = useCallback(
+    async (text: string, source?: { interviewId: string; questionId: string }) => {
+      silence();
+      const mine = turn.current;
+      if (source) {
+        try {
+          const response = await fetch(`/api/interviews/${source.interviewId}/speech`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ questionId: source.questionId }),
+          });
+          const audio = response.status === 200 ? await response.blob() : null;
+          if (mine !== turn.current) return;
+          if (audio) {
+            const url = URL.createObjectURL(audio);
+            const next = new Audio(url);
+            next.onended = () => URL.revokeObjectURL(url);
+            player.current = next;
+            setNoVoice(false);
+            // Lecture automatique parfois bloquée : le bouton « Réécouter » reste disponible.
+            await next.play().catch(() => {});
+            return;
+          }
+        } catch {
+          if (mine !== turn.current) return;
+        }
+      }
+      browserSpeak(text);
+    },
+    [browserSpeak, silence],
   );
 
   return { supported: supported && !failed, noVoice, listening, start, stop, speak };
