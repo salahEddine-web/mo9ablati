@@ -99,6 +99,7 @@ export const MESSAGES = {
   "room.finish": ["Terminer et voir le rapport", "إنهاء وعرض التقرير", "Finish and see the report"],
   "room.finished": ["L'entretien est terminé. Merci.", "انتهت المقابلة. شكراً.", "The interview is over. Thank you."],
   "room.thinking": ["Le recruteur réfléchit…", "المُجنِّد يفكّر…", "The recruiter is thinking…"],
+  "voice.noVoice": ["Aucune voix n'est installée sur cet appareil pour la langue de l'entretien. Ajoutez-la dans les paramètres de votre système, puis redémarrez le navigateur.", "لا يوجد على هذا الجهاز صوت للغة المقابلة. أضفه من إعدادات النظام ثم أعد تشغيل المتصفح.", "This device has no voice for the interview language. Add it in your system settings, then restart the browser."],
   "voice.consent": ["Selon votre navigateur, l'audio peut être envoyé à un service en ligne pour la transcription.", "حسب متصفحك، قد يُرسل الصوت إلى خدمة عبر الإنترنت لتحويله إلى نص.", "Depending on your browser, audio may be sent to an online service for transcription."],
   "voice.record": ["Parler", "تحدّث", "Speak"],
   "voice.stop": ["Arrêter", "إيقاف", "Stop"],
