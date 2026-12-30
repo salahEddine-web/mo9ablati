@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { logout } from "@/app/actions/auth";
 import { HeaderTools } from "@/components/app/header-tools";
+import { NavLinks } from "@/components/app/nav-links";
 import { Button } from "@/components/ui/button";
 import { Link, routing } from "@/i18n/routing";
 import { isFakeAi } from "@/server/ai/client";
@@ -38,29 +39,29 @@ export default async function Layout({ children, params }: { children: React.Rea
           <NextIntlClientProvider>
             <a href="#main" className="sr-only focus:not-sr-only focus:block focus:p-3">{t("app.skip")}</a>
             {isFakeAi() && <p className="no-print bg-accent px-3 py-1 text-center text-xs text-accent-foreground">{t("app.demo")}</p>}
-            <header className="border-b border-border">
-              <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-                <Link href="/" className="text-xl font-extrabold text-primary">Mo9ablati</Link>
-                <div className="flex items-center gap-1">
-                  <HeaderTools />
-                  {user ? (
-                    <form action={logout}><Button variant="ghost">{t("nav.logout")}</Button></form>
-                  ) : (
-                    <Button asChild variant="ghost"><Link href="/connexion">{t("nav.login")}</Link></Button>
-                  )}
-                </div>
-                {links.length > 0 && (
-                  <nav className="w-full">
-                    <ul className="flex flex-wrap gap-1 text-sm">
-                      {links.map(([href, key]) => (
-                        <li key={href}><Link href={href} className="inline-flex min-h-11 items-center rounded-lg px-2 hover:bg-muted">{t(`nav.${key}`)}</Link></li>
-                      ))}
-                    </ul>
-                  </nav>
+            <div className="zellige-strip" aria-hidden />
+            <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-primary">
+                <span aria-hidden className="zellige grid size-10 place-items-center rounded-xl text-lg">م</span>
+                Mo9ablati
+              </Link>
+              <div className="flex items-center gap-1">
+                <HeaderTools />
+                {user ? (
+                  <form action={logout}><Button variant="ghost">{t("nav.logout")}</Button></form>
+                ) : (
+                  <Button asChild variant="ghost"><Link href="/connexion">{t("nav.login")}</Link></Button>
                 )}
               </div>
             </header>
-            <main id="main" className="mx-auto w-full max-w-4xl px-4 py-6">{children}</main>
+            <div className={user ? "mx-auto max-w-6xl px-4 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6" : "mx-auto max-w-5xl px-4"}>
+              {user && (
+                <nav className="no-print -mx-4 min-w-0 overflow-x-auto px-4 py-2 lg:sticky lg:top-4 lg:mx-0 lg:self-start lg:px-0 lg:py-4">
+                  <NavLinks items={links.map(([href, key]) => ({ href, icon: key, label: t(`nav.${key}`) }))} />
+                </nav>
+              )}
+              <main id="main" className="w-full min-w-0 py-4">{children}</main>
+            </div>
             <footer className="mx-auto max-w-4xl px-4 py-8 text-center text-sm text-muted-foreground">
               <Link href="/confidentialite" className="underline">{t("nav.privacy")}</Link>
             </footer>

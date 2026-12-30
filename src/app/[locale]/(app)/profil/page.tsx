@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { saveProfile, saveResumeText } from "@/app/actions/user";
 import { ActionForm } from "@/components/app/action-form";
 import { ResumeUpload } from "@/components/app/resume-upload";
-import { Card, Empty, Subtitle, Title } from "@/components/ui/card";
+import { Card, Empty, Subtitle, Hero } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { EDUCATION, EXPERIENCE, LANGUAGES } from "@/lib/options";
 import { db } from "@/server/db";
@@ -18,7 +18,7 @@ export default async function ProfilePage() {
   const options = (values: readonly string[]) => values.map((v) => <option key={v} value={v}>{t(`opt.${v}`)}</option>);
   return (
     <div className="space-y-4">
-      <Title>{t("nav.profile")}</Title>
+      <Hero title={t("nav.profile")} />
       <Card>
         <ActionForm action={saveProfile} submit={t("common.save")}>
           <Field label={t("profile.field")}><Input name="field" required maxLength={120} defaultValue={profile?.field} /></Field>

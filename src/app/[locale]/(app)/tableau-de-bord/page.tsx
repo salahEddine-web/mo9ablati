@@ -1,7 +1,8 @@
+import { Flame } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ScoreTrend } from "@/components/app/charts";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Empty, Subtitle, Title } from "@/components/ui/card";
+import { Badge, Card, Empty, Hero, ScoreRing, Subtitle } from "@/components/ui/card";
 import { Link } from "@/i18n/routing";
 import { requireUser } from "@/server/guard";
 import { listInterviews } from "@/server/services/interviews";
@@ -12,36 +13,46 @@ export default async function Dashboard() {
   const t = await getTranslations();
   const [stats, interviews] = await Promise.all([dashboard(user.id, user.timezone), listInterviews(user.id)]);
   const date = new Intl.DateTimeFormat(user.locale, { day: "2-digit", month: "2-digit", timeZone: user.timezone });
+  const latest = stats.reports.at(-1)?.globalScore;
   return (
     <div className="space-y-4">
-      <Title>{t("nav.dashboard")}</Title>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card>
-          <Subtitle>{t("dash.streak")}</Subtitle>
-          <p className="text-4xl font-bold text-primary">{stats.streak}</p>
+      <Hero title={t("dash.hero")} subtitle={t("home.lead")}>
+        <Button asChild variant="accent"><Link href="/entretiens/nouveau">{t("home.start")}</Link></Button>
+      </Hero>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="flex items-center justify-between gap-3">
+          <div>
+            <Subtitle>{t("dash.streak")}</Subtitle>
+            <p className="text-5xl font-extrabold text-primary">{stats.streak}</p>
+          </div>
+          <Flame aria-hidden className="size-14 shrink-0 text-accent" />
         </Card>
-        <Card className="space-y-3">
-          <Subtitle>{t("dash.next")}</Subtitle>
-          <p>{t(`opt.${stats.nextExercise}`)}</p>
-          <Button asChild><Link href={`/entrainement?kind=${stats.nextExercise}`}>{t("dash.go")}</Link></Button>
+        <Card className="flex flex-col items-center">
+          <Subtitle>{t("dash.last")}</Subtitle>
+          {latest != null ? <ScoreRing score={latest} label={t("dash.last")} /> : <Empty>{t("common.empty")}</Empty>}
+        </Card>
+        <Card className="flex flex-col items-start gap-3">
+          <Subtitle className="mb-0">{t("dash.next")}</Subtitle>
+          <p className="text-lg font-medium">{t(`opt.${stats.nextExercise}`)}</p>
+          <Button asChild className="mt-auto"><Link href={`/entrainement?kind=${stats.nextExercise}`}>{t("dash.go")}</Link></Button>
+        </Card>
+        <Card className="min-w-0 md:col-span-2">
+          <Subtitle>{t("dash.trend")}</Subtitle>
+          {stats.reports.length ? (
+            <ScoreTrend label={t("report.global")} data={stats.reports.map((r) => ({ date: date.format(r.interview.createdAt), score: r.globalScore ?? 0 }))} />
+          ) : (
+            <Empty>{t("common.empty")}</Empty>
+          )}
+        </Card>
+        <Card>
+          <Subtitle>{t("dash.weak")}</Subtitle>
+          {stats.weaknesses.length ? (
+            <ul className="flex flex-wrap gap-2">{stats.weaknesses.map(([tag, n]) => <li key={tag}><Badge>{t(`opt.${tag}`)} × {n}</Badge></li>)}</ul>
+          ) : (
+            <Empty>{t("common.empty")}</Empty>
+          )}
         </Card>
       </div>
-      <Card>
-        <Subtitle>{t("dash.trend")}</Subtitle>
-        {stats.reports.length ? (
-          <ScoreTrend label={t("report.global")} data={stats.reports.map((r) => ({ date: date.format(r.interview.createdAt), score: r.globalScore ?? 0 }))} />
-        ) : (
-          <Empty>{t("common.empty")}</Empty>
-        )}
-      </Card>
-      <Card>
-        <Subtitle>{t("dash.weak")}</Subtitle>
-        {stats.weaknesses.length ? (
-          <ul className="flex flex-wrap gap-2">{stats.weaknesses.map(([tag, n]) => <li key={tag}><Badge>{t(`opt.${tag}`)} × {n}</Badge></li>)}</ul>
-        ) : (
-          <Empty>{t("common.empty")}</Empty>
-        )}
-      </Card>
       <Card>
         <Subtitle>{t("dash.history")}</Subtitle>
         {interviews.length ? (

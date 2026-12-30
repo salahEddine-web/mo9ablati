@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Feedback } from "@/components/app/feedback";
 import { PrintButton } from "@/components/app/print-button";
 import { ReportGenerator } from "@/components/app/report-generator";
-import { Badge, Card, Empty, Subtitle, Title } from "@/components/ui/card";
+import { Badge, Card, Empty, Hero, ScoreRing, Subtitle } from "@/components/ui/card";
 import { CRITERIA } from "@/lib/options";
 import { requireUser } from "@/server/guard";
 import { orNotFound } from "@/server/page";
@@ -33,16 +33,14 @@ export default async function ReportPage({ params }: { params: Promise<{ locale:
   }
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Title>{t("report.title")}</Title>
+      <Hero title={t("report.title")} subtitle={`${interview.role} · ${interview.createdAt.toLocaleDateString(locale)}`}>
         <PrintButton label={t("report.pdf")} />
-      </div>
-      <p className="text-muted-foreground" dir="auto">{interview.role} · {interview.createdAt.toLocaleDateString(locale)}</p>
+      </Hero>
       <p role="note" className="rounded-xl bg-accent p-3 text-sm text-accent-foreground">{t("report.disclaimer")}</p>
       <Card className="flex flex-wrap items-center gap-6">
         <div>
           <Subtitle>{t("report.global")}</Subtitle>
-          <p className="text-5xl font-extrabold text-primary" dir="ltr">{report.globalScore}<span className="text-xl">/100</span></p>
+          <ScoreRing score={report.globalScore ?? 0} label={t("report.global")} />
         </div>
         <div>
           <Subtitle>{t("report.decision")}</Subtitle>
@@ -61,7 +59,7 @@ export default async function ReportPage({ params }: { params: Promise<{ locale:
               <span>{t(`opt.${c}`)}</span>
               <span>{report[c] ?? t("report.na")}</span>
             </div>
-            <progress className="h-2 w-full accent-primary" max={100} value={report[c] ?? 0} aria-label={t(`opt.${c}`)} />
+            <progress className="w-full" max={100} value={report[c] ?? 0} aria-label={t(`opt.${c}`)} />
           </div>
         ))}
       </Card>

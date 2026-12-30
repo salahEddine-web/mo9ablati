@@ -9,9 +9,15 @@ import { googleEnabled } from "@/server/auth";
 
 export async function AuthPage({ mode }: { mode: "login" | "register" }) {
   const t = await getTranslations("auth");
+  const home = await getTranslations("home");
   const isRegister = mode === "register";
   return (
-    <Card className="mx-auto max-w-md space-y-4">
+    <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-2">
+      <div className="zellige hidden flex-col justify-end gap-3 rounded-3xl p-8 md:flex">
+        <p className="text-3xl font-extrabold">{home("title")}</p>
+        <p className="text-white/85">{home("lead")}</p>
+      </div>
+    <Card className="w-full min-w-0 space-y-4">
       <Title>{t(isRegister ? "register" : "login")}</Title>
       <ActionForm action={isRegister ? register : login} submit={t(isRegister ? "register" : "login")}>
         {isRegister && <Field label={t("name")}><Input name="name" required autoComplete="name" maxLength={80} /></Field>}
@@ -26,5 +32,6 @@ export async function AuthPage({ mode }: { mode: "login" | "register" }) {
         <Link className="font-semibold text-primary underline" href={isRegister ? "/connexion" : "/inscription"}>{t(isRegister ? "login" : "register")}</Link>
       </p>
     </Card>
+    </div>
   );
 }
