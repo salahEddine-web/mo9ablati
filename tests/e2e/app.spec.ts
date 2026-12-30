@@ -57,6 +57,8 @@ test("inscription, entretien de 5 questions avec rechargement, rapport, accès r
   const id = reportUrl.split("/").pop();
   const api = await stranger.request.post(`/api/interviews/${id}/report`);
   expect(api.status()).toBe(404);
+  const speech = await stranger.request.post(`/api/interviews/${interviewUrl.split("/").pop()}/speech`, { data: { questionId: "x" } });
+  expect(speech.status()).toBe(404);
   await stranger.goto("/fr/admin");
   await expect(stranger).toHaveURL(/tableau-de-bord/);
   await other.close();
