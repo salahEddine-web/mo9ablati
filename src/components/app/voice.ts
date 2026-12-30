@@ -85,7 +85,9 @@ export function useVoice(language: Language, onText: (text: string) => void) {
         const wanted = SPEECH_LANG[language].toLowerCase();
         const voices = synth.getVoices();
         const tag = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-");
-        const voice = voices.find((v) => tag(v) === wanted) ?? voices.find((v) => tag(v).startsWith(wanted.slice(0, 2)));
+        // Les voix « Natural » (intégrées à Edge) passent avant les voix robotiques.
+        const natural = (list: SpeechSynthesisVoice[]) => list.find((v) => /natural/i.test(v.name ?? "")) ?? list[0];
+        const voice = natural(voices.filter((v) => tag(v) === wanted)) ?? natural(voices.filter((v) => tag(v).startsWith(wanted.slice(0, 2))));
         setNoVoice(!voice);
         // Aucune voix pour cette langue : on le signale, la question reste affichée.
         if (!voice && voices.length) return;
