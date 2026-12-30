@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { practise } from "@/app/actions/user";
 import { ActionForm } from "@/components/app/action-form";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Empty, Title } from "@/components/ui/card";
+import { Badge, Card, Empty, Hero } from "@/components/ui/card";
 import { Field, Select } from "@/components/ui/field";
 import { DIFFICULTIES, EXERCISES, LANGUAGES, TYPES } from "@/lib/options";
 import { db } from "@/server/db";
@@ -38,8 +38,7 @@ export default async function Practice({ searchParams }: { searchParams: Promise
   );
   return (
     <div className="space-y-4">
-      <Title>{t("practice.title")}</Title>
-      <p className="text-sm text-muted-foreground">{t("practice.star")}</p>
+      <Hero title={t("practice.title")} subtitle={t("practice.star")} />
       <form className="grid items-end gap-3 sm:grid-cols-3">
         {select("language", t("setup.language"), LANGUAGES, language, false)}
         {select("field", t("profile.field"), fields.map((f) => f.field), q.field)}
