@@ -24,6 +24,7 @@ export function useVoice(language: Language, onText: (text: string) => void) {
   const supported = useSyncExternalStore(() => () => {}, () => Boolean(recognitionClass()), () => true);
   const [listening, setListening] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [noVoice, setNoVoice] = useState(false);
   const recognition = useRef<Recognition | null>(null);
   const callback = useRef(onText);
   useEffect(() => {
@@ -64,19 +65,32 @@ export function useVoice(language: Language, onText: (text: string) => void) {
   const speak = useCallback(
     (text: string) => {
       const synth = window.speechSynthesis;
-      if (!synth) return;
-      const prefix = SPEECH_LANG[language].slice(0, 2);
-      const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(prefix));
-      // Pas de voix installée pour cette langue : la question reste affichée.
-      if (!voice && synth.getVoices().length) return;
-      synth.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = SPEECH_LANG[language];
-      if (voice) utterance.voice = voice;
-      synth.speak(utterance);
+      if (!synth) return setNoVoice(true);
+      let done = false;
+      const say = () => {
+        if (done) return;
+        done = true;
+        synth.removeEventListener("voiceschanged", say);
+        const wanted = SPEECH_LANG[language].toLowerCase();
+        const voices = synth.getVoices();
+        const tag = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-");
+        const voice = voices.find((v) => tag(v) === wanted) ?? voices.find((v) => tag(v).startsWith(wanted.slice(0, 2)));
+        setNoVoice(!voice);
+        // Aucune voix pour cette langue : on le signale, la question reste affichée.
+        if (!voice && voices.length) return;
+        synth.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = SPEECH_LANG[language];
+        if (voice) utterance.voice = voice;
+        synth.speak(utterance);
+      };
+      // Certains navigateurs chargent la liste des voix en différé.
+      if (synth.getVoices().length) return say();
+      synth.addEventListener("voiceschanged", say);
+      setTimeout(say, 1000);
     },
     [language],
   );
 
-  return { supported: supported && !failed, listening, start, stop, speak };
+  return { supported: supported && !failed, noVoice, listening, start, stop, speak };
 }
