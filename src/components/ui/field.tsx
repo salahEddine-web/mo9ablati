@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const control = "min-h-11 w-full rounded-xl border border-border bg-card px-3 py-2 text-base";
+const control = "min-h-11 w-full rounded-xl border border-border bg-card px-3 py-2 text-base text-foreground transition focus:border-primary";
 
 export const Input = ({ className, ...p }: ComponentProps<"input">) => <input className={cn(control, className)} {...p} />;
 export const Textarea = ({ className, ...p }: ComponentProps<"textarea">) => <textarea dir="auto" rows={5} className={cn(control, className)} {...p} />;
@@ -14,5 +14,23 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
       {children}
       {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
     </label>
+  );
+}
+
+export function Choice({ label, name, options, initial }: { label: string; name: string; options: { value: string; label: string }[]; initial: string }) {
+  return (
+    <fieldset className="min-w-0 space-y-2">
+      <legend className="text-sm font-medium">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label key={o.value} className="relative cursor-pointer">
+            <input type="radio" name={name} value={o.value} defaultChecked={o.value === initial} className="peer sr-only" />
+            <span className="flex min-h-11 items-center rounded-2xl border border-border bg-card px-4 text-sm font-medium transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+              {o.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
