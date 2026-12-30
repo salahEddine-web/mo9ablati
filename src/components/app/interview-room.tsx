@@ -1,5 +1,6 @@
 "use client";
 
+import { Mic } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { finishInterview, pauseInterview, saveDraft } from "@/app/actions/user";
@@ -145,7 +146,7 @@ export function InterviewRoom(props: Props) {
           )}
         </div>
       </div>
-      <progress className="h-2 w-full accent-primary" max={planned} value={questions.filter((q) => !q.isFollowUp && q.answer !== null).length} />
+      <progress className="w-full" max={planned} value={questions.filter((q) => !q.isFollowUp && q.answer !== null).length} />
 
       {answered.length > 0 && (
         <details className="rounded-xl border border-border p-3 text-sm">
@@ -170,13 +171,16 @@ export function InterviewRoom(props: Props) {
         </Card>
       ) : (
         <>
-          <Card aria-live="polite" aria-busy={busy}>
+          <div className="flex items-start gap-3">
+            <span aria-hidden className="zellige grid size-12 shrink-0 place-items-center rounded-2xl"><Mic className="size-6" /></span>
+          <Card aria-live="polite" aria-busy={busy} className="min-w-0 flex-1 rounded-ss-md">
             {open?.isFollowUp && <Badge className="mb-2">{t("room.followUp")}</Badge>}
             <p className="text-lg font-medium" dir="auto">{open?.text ?? (streamed || t("room.thinking"))}</p>
             {voiceMode && open && (
               <Button variant="ghost" className="mt-2" onClick={() => voice.speak(open.text)}>{t("voice.listen")}</Button>
             )}
           </Card>
+          </div>
           {error && (
             <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
               <p>{t(`error.${error}`)}</p>
