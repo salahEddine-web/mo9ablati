@@ -1,3 +1,4 @@
+import { metricsSchema } from "./presence";
 import { z } from "zod";
 import { DIFFICULTIES, DURATIONS, EDUCATION, EXERCISES, EXPERIENCE, LANGUAGES, MODES, STYLES, TYPES } from "./options";
 
@@ -30,6 +31,7 @@ export const nextSchema = z.object({
   answer: answerSchema.optional(),
   questionId: z.string().max(40).optional(),
   viaVoice: z.boolean().default(false),
+  metrics: metricsSchema.optional(),
 });
 export const refusalSchema = z
   .object({ language: z.enum(LANGUAGES), role: optional(120), description: optional(5000), rejectionMail: optional(5000) })

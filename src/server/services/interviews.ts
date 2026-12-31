@@ -1,5 +1,6 @@
 import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
+import type { Metrics } from "@/lib/presence";
 import type { z } from "zod";
 import { dayKey, fence, parseMarker, turnState } from "@/lib/logic";
 import type { interviewSchema } from "@/lib/validation";
@@ -104,7 +105,7 @@ function conversation(i: Full): Anthropic.Beta.BetaMessageParam[] {
   return messages;
 }
 
-export async function saveAnswer(userId: string, interviewId: string, questionId: string, content: string, viaVoice: boolean) {
+export async function saveAnswer(userId: string, interviewId: string, questionId: string, content: string, viaVoice: boolean, metrics?: Metrics) {
   const interview = await getInterview(userId, interviewId);
   if (interview.status === "PAUSED") throw new AppError("paused", 409);
   if (interview.status !== "IN_PROGRESS") throw new AppError("invalid", 409);
@@ -112,7 +113,7 @@ export async function saveAnswer(userId: string, interviewId: string, questionId
   if (!last || last.id !== questionId) throw new AppError("invalid", 409);
   if (last.answers.length) return; // déjà enregistrée (double envoi ou rechargement)
   await db.$transaction([
-    db.answer.createMany({ data: [{ questionId, content, viaVoice }], skipDuplicates: true }),
+    db.answer.createMany({ data: [{ questionId, content, viaVoice, metrics, durationSeconds: metrics?.seconds }], skipDuplicates: true }),
     db.interview.update({ where: { id: interviewId }, data: { draftAnswer: null } }),
   ]);
 }
