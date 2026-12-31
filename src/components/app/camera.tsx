@@ -9,6 +9,21 @@ import { addReading, emptyCamera, readFace, type Reading } from "@/lib/presence"
 import { cn } from "@/lib/utils";
 
 const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+/**
+ * MediaPipe écrit ses simples informations (« INFO: », « W0000 … ») avec console.error, qu'il
+ * mémorise à son chargement. On les redirige vers console.info ; les vraies erreurs passent.
+ */
+async function quietly<T>(load: () => Promise<T>): Promise<T> {
+  const original = console.error;
+  console.error = (...args: unknown[]) => (/^(INFO:|[IW]\d{4} )/.test(String(args[0])) ? console.info : original)(...args);
+  try {
+    return await load();
+  } finally {
+    console.error = original;
+  }
+}
+
 type State = "off" | "loading" | "on" | "denied" | "failed";
 
 /** Analyse locale : aucune image ne quitte le navigateur, seuls des compteurs sont conservés. */
@@ -55,12 +70,15 @@ export function useCamera(counting: boolean) {
     stream.current = media;
     try {
       const { FaceLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
-      const created = await FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks("/mediapipe"), {
-        baseOptions: { modelAssetPath: MODEL, delegate: "CPU" },
-        runningMode: "VIDEO",
-        numFaces: 1,
-        outputFaceBlendshapes: true,
-      });
+      const files = await FilesetResolver.forVisionTasks("/mediapipe");
+      const created = await quietly(() =>
+        FaceLandmarker.createFromOptions(files, {
+          baseOptions: { modelAssetPath: MODEL, delegate: "CPU" },
+          runningMode: "VIDEO",
+          numFaces: 1,
+          outputFaceBlendshapes: true,
+        }),
+      );
       if (mine !== run.current) return created.close();
       detector.current = created;
       const element = video.current!;
