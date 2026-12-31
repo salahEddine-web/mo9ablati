@@ -14,6 +14,10 @@ const reply = (text: string, finishReason = "STOP") => ({
   usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 },
 });
 
+const sse = (...chunks: object[]) => new Response(chunks.map((c) => `data: ${JSON.stringify(c)}\r\n\r\n`).join(""));
+const down = (status: number) => Response.json({ error: { code: status, message: "The model is overloaded." } }, { status });
+const models = (fetch: ReturnType<typeof vi.fn>) => fetch.mock.calls.map(([url]) => /models\/(.+):/.exec(url as string)![1]);
+
 describe("fournisseur Gemini", () => {
   beforeEach(() => {
     logs.length = 0;
@@ -46,17 +50,63 @@ describe("fournisseur Gemini", () => {
   it("valide la sortie JSON et réessaie une fois", async () => {
     const fetch = vi
       .fn()
-      .mockResolvedValueOnce(Response.json(reply("pas du JSON")))
-      .mockResolvedValueOnce(Response.json(reply('{"ok":true}')));
+      .mockResolvedValueOnce(sse(reply("pas du JSON")))
+      .mockResolvedValueOnce(sse(reply('{"ok"'), reply(":true}")));
     vi.stubGlobal("fetch", fetch);
     expect(await structured(ctx, "s", "c", z.object({ ok: z.boolean() }))).toEqual({ ok: true });
     expect(logs.map((l) => l.status)).toEqual(["INVALID_OUTPUT", "OK"]);
   });
 
-  it("signale un quota dépassé", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 429 })));
+  it("bascule sur un second modèle quand le premier est surchargé", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(down(503)).mockResolvedValueOnce(sse(reply("Bonjour")));
+    vi.stubGlobal("fetch", fetch);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    let text = "";
+    await streamText(ctx, "s", [{ role: "user", content: "a" }], (d) => (text += d));
+    expect(text).toBe("Bonjour");
+    expect(models(fetch)).toEqual(["gemini-flash-latest", "gemini-flash-lite-latest"]);
+    expect(logs).toMatchObject([{ status: "OK", model: "gemini-flash-lite-latest" }]);
+  });
+
+  it("coupe un appel muet au bout de 25 secondes", async () => {
+    vi.useFakeTimers();
+    const silent = (_: string, init: RequestInit) => new Promise((_, reject) => init.signal!.addEventListener("abort", () => reject(init.signal!.reason)));
+    const fetch = vi.fn().mockImplementationOnce(silent).mockResolvedValueOnce(sse(reply("Bonjour")));
+    vi.stubGlobal("fetch", fetch);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    let text = "";
+    const done = streamText(ctx, "s", [{ role: "user", content: "a" }], (d) => (text += d));
+    await vi.advanceTimersByTimeAsync(24_000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(2_000);
+    vi.useRealTimers();
+    await done;
+    expect(text).toBe("Bonjour");
+  });
+
+  it("ne recommence pas un texte déjà affiché", async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(sse(reply("Bon", ""), { error: { code: 503, message: "coupé" } }));
+    vi.stubGlobal("fetch", fetch);
     vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(streamText(ctx, "s", [{ role: "user", content: "a" }], () => {})).rejects.toMatchObject({ code: "ai" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("n'insiste pas avec une clé refusée", async () => {
+    const fetch = vi.fn().mockResolvedValue(down(403));
+    vi.stubGlobal("fetch", fetch);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(structured(ctx, "s", "c", z.object({}))).rejects.toMatchObject({ code: "ai" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("signale un quota dépassé sur tous les modèles", async () => {
+    const fetch = vi.fn().mockImplementation(async () => down(429));
+    vi.stubGlobal("fetch", fetch);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     await expect(structured(ctx, "s", "c", z.object({}))).rejects.toMatchObject({ code: "rate" });
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 
   it("prépare un schéma sans mots-clés superflus", () => {

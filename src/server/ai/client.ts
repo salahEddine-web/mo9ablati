@@ -5,7 +5,7 @@ import type { z } from "zod";
 import type { AiOperation, AiStatus } from "@/generated/prisma/enums";
 import { db } from "../db";
 import { AppError } from "../errors";
-import { gemini, GeminiError, geminiModel, type GeminiResult } from "./gemini";
+import { gemini, GeminiError, geminiModel, isBlocked, type GeminiResult } from "./gemini";
 
 export const isFakeAi = () => process.env.AI_FAKE === "1" && !process.env.VERCEL;
 const geminiEnabled = () => process.env.AI_PROVIDER === "gemini";
@@ -52,12 +52,9 @@ async function logUsage(ctx: Context, model: string, status: AiStatus, startedAt
   });
 }
 
-const blocked = (finish: string | null) => /SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(finish ?? "");
-
 function geminiFailure(error: unknown) {
-  const status = error instanceof GeminiError ? error.status : 0;
-  console.error("Erreur API Gemini", status || error);
-  return status === 429 ? new AppError("rate", 429) : new AppError("ai", 502);
+  console.error("Erreur API Gemini :", error instanceof Error ? error.message : error);
+  return error instanceof GeminiError && error.status === 429 ? new AppError("rate", 429) : new AppError("ai", 502);
 }
 
 const plain = (content: Anthropic.Beta.BetaMessageParam["content"]) =>
@@ -69,7 +66,7 @@ async function geminiStream(ctx: Context, system: string, messages: Anthropic.Be
   let result: GeminiResult | undefined;
   try {
     result = await gemini(system, messages.map((m) => ({ role: m.role === "assistant" ? "assistant" as const : "user" as const, text: plain(m.content) })), { onDelta });
-    if (blocked(result.finish) || !result.text) {
+    if (isBlocked(result.finish)) {
       status = "REFUSED";
       throw new AppError("ai", 502);
     }
@@ -78,7 +75,7 @@ async function geminiStream(ctx: Context, system: string, messages: Anthropic.Be
     if (error instanceof AppError) throw error;
     throw geminiFailure(error);
   } finally {
-    await logUsage(ctx, geminiModel(), status, startedAt, result?.usage);
+    await logUsage(ctx, result?.model ?? geminiModel(), status, startedAt, result?.usage);
   }
 }
 
@@ -89,7 +86,7 @@ async function geminiStructured<S extends z.ZodType>(ctx: Context, system: strin
     let result: GeminiResult | undefined;
     try {
       result = await gemini(system, [{ role: "user", text: content }], { schema });
-      if (blocked(result.finish)) status = "REFUSED";
+      if (isBlocked(result.finish)) status = "REFUSED";
       else {
         let json: unknown;
         try {
@@ -105,7 +102,7 @@ async function geminiStructured<S extends z.ZodType>(ctx: Context, system: strin
     } catch (error) {
       throw geminiFailure(error);
     } finally {
-      await logUsage(ctx, geminiModel(), status, startedAt, result?.usage);
+      await logUsage(ctx, result?.model ?? geminiModel(), status, startedAt, result?.usage);
     }
     if (status === "REFUSED") break;
   }
