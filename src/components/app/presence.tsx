@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Card, Subtitle } from "@/components/ui/card";
+import { Card, Meter, Subtitle } from "@/components/ui/card";
 import type { Summary } from "@/lib/presence";
 
 export function Presence({ value }: { value: Summary }) {
@@ -12,21 +12,16 @@ export function Presence({ value }: { value: Summary }) {
   return (
     <Card className="space-y-4">
       <Subtitle>{t("title")}</Subtitle>
-      {camera &&
-        (["looking", "framed", "moving"] as const).map((k) => (
-          <div key={k}>
-            <div className="flex justify-between gap-3 text-sm">
-              <span>{t(k)}</span>
-              <span dir="ltr">{camera[k]} %</span>
-            </div>
-            <progress className="w-full" max={100} value={camera[k]} aria-label={t(k)} />
-          </div>
-        ))}
+      {camera && (
+        <div className="grid gap-4 md:grid-cols-3">
+          {(["looking", "framed", "moving"] as const).map((k) => <Meter key={k} label={t(k)} value={camera[k]} text={`${camera[k]} %`} />)}
+        </div>
+      )}
       <dl className="grid gap-3 sm:grid-cols-3">
         {facts.map((f) => (
-          <div key={f.key} className="rounded-2xl bg-muted p-3">
+          <div key={f.key} className="rounded-[10px] border border-border p-3">
             <dt className="text-sm text-muted-foreground">{t(f.key)}</dt>
-            <dd className="text-xl font-bold">{f.text}</dd>
+            <dd className="text-xl font-semibold">{f.text}</dd>
           </div>
         ))}
       </dl>
