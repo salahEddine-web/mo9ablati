@@ -31,8 +31,8 @@ export function ActionForm({ action, submit, variant, className, children }: Pro
     >
       {children}
       {state.error && <p role="alert" className="text-sm font-medium text-danger">{t(`error.${state.error}`)}</p>}
-      {state.ok && <p role="status" className="text-sm text-primary">{t("common.saved")}</p>}
-      <Button type="submit" variant={variant} disabled={pending}>{pending ? t("common.loading") : submit}</Button>
+      {state.ok && <p role="status" className="text-sm text-success">{t("common.saved")}</p>}
+      <Button type="submit" className="justify-self-start" variant={variant} disabled={pending}>{pending ? t("common.loading") : submit}</Button>
     </form>
   );
 }

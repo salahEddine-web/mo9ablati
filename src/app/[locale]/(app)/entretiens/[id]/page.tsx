@@ -12,7 +12,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ loca
   const interview = await orNotFound(getInterview(user.id, id));
   if (interview.kind === "PRACTICE") redirect(`/${locale}/entrainement/${id}`);
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       <Title dir="auto">{interview.role}</Title>
       <InterviewRoom
         id={interview.id}

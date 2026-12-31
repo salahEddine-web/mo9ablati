@@ -21,7 +21,7 @@ export function Feedback({ value, score }: { value: unknown; score: number | nul
       {f.quote && (
         <div>
           <h4 className="font-semibold">{t("quote")}</h4>
-          <blockquote className="border-s-4 border-accent ps-3 italic">{f.quote}</blockquote>
+          <blockquote className="border-s-2 border-primary ps-3 italic">{f.quote}</blockquote>
         </div>
       )}
       <div>

@@ -119,9 +119,9 @@ export function CameraPanel({ camera: { state, framed, video, start, stop } }: {
   const on = state === "on";
   return (
     <div className="space-y-2">
-      <div className={cn("relative overflow-hidden rounded-3xl border-4 bg-black", on ? (framed ? "border-primary" : "border-accent") : "hidden")}>
+      <div className={cn("relative overflow-hidden rounded-[14px] border-2 bg-black", on ? (framed ? "border-success" : "border-star") : "hidden")}>
         <video ref={video} muted playsInline aria-label={t("preview")} className="aspect-[4/3] w-full -scale-x-100 object-cover" />
-        {on && !framed && <p role="status" className="absolute inset-x-0 bottom-0 bg-accent p-2 text-center text-sm font-medium text-accent-foreground">{t("center")}</p>}
+        {on && !framed && <p role="status" className="absolute inset-x-0 bottom-0 bg-warning p-2 text-center text-sm font-medium text-warning-foreground">{t("center")}</p>}
       </div>
       <Button variant="outline" disabled={state === "loading"} onClick={on ? stop : () => void start()}>
         {on ? <CameraOff className="size-5" aria-hidden /> : <CameraIcon className="size-5" aria-hidden />}

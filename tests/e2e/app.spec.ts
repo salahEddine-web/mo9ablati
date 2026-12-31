@@ -166,3 +166,31 @@ test("quota journalier et pause", async ({ page }) => {
   await page.getByRole("button", { name: "Reprendre" }).click();
   await expect(page.getByRole("textbox", { name: "Votre réponse" })).toBeVisible();
 });
+
+test("menu : recherche au clavier, repli mémorisé, tiroir mobile et déconnexion", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await register(page);
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("refus");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/fr\/refus$/);
+
+  const menu = page.getByRole("complementary");
+  await expect(menu.getByRole("link", { name: "Comprendre un refus" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Afficher ou masquer le menu" }).click();
+  await expect(menu).toHaveCount(0);
+  await page.reload();
+  await expect(menu).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Afficher ou masquer le menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Entraînement" }).click();
+  await page.waitForURL(/\/fr\/entrainement$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Menu du compte" }).click();
+  await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
+  await page.waitForURL(/\/fr$/);
+  await page.goto("/fr/tableau-de-bord");
+  await expect(page).toHaveURL(/connexion/);
+});

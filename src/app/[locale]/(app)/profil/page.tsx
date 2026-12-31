@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { saveProfile, saveResumeText } from "@/app/actions/user";
 import { ActionForm } from "@/components/app/action-form";
 import { ResumeUpload } from "@/components/app/resume-upload";
-import { Card, Empty, Subtitle, Hero } from "@/components/ui/card";
+import { Card, Empty, Subtitle, PageHeader } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { EDUCATION, EXPERIENCE, LANGUAGES } from "@/lib/options";
 import { db } from "@/server/db";
@@ -18,8 +18,10 @@ export default async function ProfilePage() {
   const options = (values: readonly string[]) => values.map((v) => <option key={v} value={v}>{t(`opt.${v}`)}</option>);
   return (
     <div className="space-y-4">
-      <Hero title={t("nav.profile")} />
-      <Card>
+      <PageHeader title={t("nav.profile")} />
+      <div className="grid items-start gap-3.5 xl:grid-cols-2">
+      <Card className="space-y-4">
+        <Subtitle>{t("profile.goal")}</Subtitle>
         <ActionForm action={saveProfile} submit={t("common.save")}>
           <Field label={t("profile.field")}><Input name="field" required maxLength={120} defaultValue={profile?.field} /></Field>
           <Field label={t("profile.target")}><Input name="targetRole" required maxLength={120} defaultValue={profile?.targetRole} /></Field>
@@ -42,6 +44,7 @@ export default async function ProfilePage() {
           <Empty>{t("common.empty")}</Empty>
         )}
       </Card>
+      </div>
     </div>
   );
 }

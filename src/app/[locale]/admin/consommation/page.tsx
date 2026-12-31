@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Card, Empty, Hero } from "@/components/ui/card";
+import { Card, Empty, PageHeader } from "@/components/ui/card";
 import { db } from "@/server/db";
 import { requireAdmin } from "@/server/guard";
 
@@ -15,7 +15,7 @@ export default async function Usage() {
   const usd = (micro: number) => `${(micro / 1e6).toFixed(2)} $`;
   return (
     <div className="space-y-3">
-      <Hero title={`${t("admin.usage")} (30 j)`} />
+      <PageHeader title={`${t("admin.usage")} (30 j)`} />
       {rows.length === 0 ? (
         <Empty>{t("common.empty")}</Empty>
       ) : (

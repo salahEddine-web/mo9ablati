@@ -23,7 +23,7 @@ export default async function PracticePage({ params }: { params: Promise<{ local
     </Card>
   );
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       <Title className="text-xl" dir="auto">{question.text}</Title>
       <Card>
         <Subtitle>{t("practice.new")}</Subtitle>

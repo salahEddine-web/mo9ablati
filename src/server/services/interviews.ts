@@ -204,6 +204,19 @@ export const listInterviews = (userId: string) =>
   db.interview.findMany({
     where: { userId, kind: { not: "PRACTICE" } },
     orderBy: { createdAt: "desc" },
-    include: { report: true },
+    include: {
+      report: { select: { globalScore: true, decision: true, status: true } },
+      // Questions principales déjà répondues, pour l'avancement.
+      questions: { where: { isFollowUp: false, answers: { some: {} } }, select: { id: true } },
+    },
     take: 50,
+  });
+
+/** Entretiens récents proposés par la recherche du menu. */
+export const recentInterviews = (userId: string) =>
+  db.interview.findMany({
+    where: { userId, kind: { not: "PRACTICE" } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, role: true, status: true },
+    take: 8,
   });
