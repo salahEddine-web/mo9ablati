@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { targetedTraining } from "@/app/actions/user";
 import { ActionForm } from "@/components/app/action-form";
-import { Badge, Card, Subtitle, Hero } from "@/components/ui/card";
+import { Badge, Card, Subtitle, PageHeader } from "@/components/ui/card";
 import { requireUser } from "@/server/guard";
 import { orNotFound } from "@/server/page";
 import { getRefusal } from "@/server/services/refusal";
@@ -16,7 +16,8 @@ export default async function Refusal({ params }: { params: Promise<{ locale: st
   const t = await getTranslations();
   return (
     <div className="space-y-4">
-      <Hero title={t("refusal.hypotheses")} />
+      <PageHeader title={t("refusal.hypotheses")} />
+      <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
       {shape.parse(analysis.hypotheses).map((h, i) => (
         <Card key={i} className="space-y-2">
           <Subtitle dir="auto">{h.cause}</Subtitle>
@@ -24,6 +25,7 @@ export default async function Refusal({ params }: { params: Promise<{ locale: st
           <Badge>{t("refusal.confidence")} : {t(`opt.${h.confidence}`)}</Badge>
         </Card>
       ))}
+      </div>
       <ActionForm action={targetedTraining} submit={t("refusal.train")}><input type="hidden" name="id" value={analysis.id} /></ActionForm>
       <Card>
         <Subtitle>{t("refusal.follow")}</Subtitle>
