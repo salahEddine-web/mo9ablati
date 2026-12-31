@@ -3,16 +3,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+// 44 px au doigt, plus compact à la souris.
 export const buttonVariants = cva(
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-3.5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 lg:min-h-9",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:-translate-y-0.5 hover:shadow-md motion-reduce:hover:translate-y-0",
-        accent: "bg-accent text-accent-foreground shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
+        default: "bg-primary text-primary-foreground hover:bg-primary/85",
         outline: "border border-border bg-card text-foreground hover:bg-muted",
         ghost: "hover:bg-muted",
-        danger: "border border-danger text-danger hover:bg-muted",
+        danger: "border border-danger/40 text-danger hover:bg-danger/10",
       },
     },
     defaultVariants: { variant: "default" },
