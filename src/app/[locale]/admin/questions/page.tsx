@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { addQuestion, deleteQuestion, toggleQuestion } from "@/app/actions/admin";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Hero } from "@/components/ui/card";
+import { Badge, Card, PageHeader } from "@/components/ui/card";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { DIFFICULTIES, EXERCISES, LANGUAGES, TYPES } from "@/lib/options";
 import { db } from "@/server/db";
@@ -16,7 +16,7 @@ export default async function Bank() {
   );
   return (
     <div className="space-y-3">
-      <Hero title={t("admin.questions")} />
+      <PageHeader title={t("admin.questions")} />
       <Card>
         <form action={addQuestion} className="space-y-3">
           <Field label={t("admin.text")}><Textarea name="text" required maxLength={600} rows={2} /></Field>
