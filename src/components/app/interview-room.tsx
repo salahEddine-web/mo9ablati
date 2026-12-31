@@ -9,6 +9,7 @@ import { Badge, Card, Empty } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/field";
 import { useRouter } from "@/i18n/routing";
 import type { Language } from "@/lib/options";
+import { CameraPanel, useCamera } from "./camera";
 import { useVoice } from "./voice";
 
 type Props = {
@@ -47,6 +48,29 @@ export function InterviewRoom(props: Props) {
     setUsedVoice(true);
     setAnswer((a) => `${a} ${text}`.trim());
   });
+
+  const camera = useCamera(!paused && !completed && last?.answer === null);
+  const stopCamera = camera.stop;
+  useEffect(() => {
+    if (completed) stopCamera();
+  }, [completed, stopCamera]);
+
+  // Durée de la réponse et temps de parole, pour les statistiques du rapport.
+  const openedAt = useRef(0);
+  const speaking = useRef(0);
+  const listeningSince = useRef<number | null>(null);
+  useEffect(() => {
+    openedAt.current = Date.now();
+    speaking.current = 0;
+  }, [last?.id]);
+  useEffect(() => {
+    if (!voice.listening) return;
+    const from = (listeningSince.current = Date.now());
+    return () => {
+      speaking.current += Date.now() - from;
+      listeningSince.current = null;
+    };
+  }, [voice.listening]);
 
   const send = useCallback(
     async (body: object) => {
@@ -127,7 +151,13 @@ export function InterviewRoom(props: Props) {
   function submit() {
     if (!open || !answer.trim()) return;
     voice.stop();
-    const body = { answer, questionId: open.id, viaVoice: usedVoice };
+    const spoken = speaking.current + (listeningSince.current ? Date.now() - listeningSince.current : 0);
+    const metrics = {
+      seconds: Math.round((Date.now() - openedAt.current) / 1000),
+      speakingSeconds: usedVoice ? Math.round(spoken / 1000) : undefined,
+      camera: camera.take(),
+    };
+    const body = { answer, questionId: open.id, viaVoice: usedVoice, metrics };
     setAnswer("");
     setUsedVoice(false);
     void send(body);
@@ -140,7 +170,7 @@ export function InterviewRoom(props: Props) {
         <div className="flex items-center gap-2">
           <time className="tabular-nums" dir="ltr">{clock(elapsed)}</time>
           {!completed && (
-            <Button variant="outline" disabled={pending || busy} onClick={() => { voice.stop(); startTransition(() => pauseInterview(id, !paused)); }}>
+            <Button variant="outline" disabled={pending || busy} onClick={() => { voice.stop(); camera.stop(); startTransition(() => pauseInterview(id, !paused)); }}>
               {paused ? t("room.resume") : t("room.pause")}
             </Button>
           )}
@@ -170,7 +200,8 @@ export function InterviewRoom(props: Props) {
           <Button onClick={() => router.push(`/rapports/${id}`)}>{t("dash.report")}</Button>
         </Card>
       ) : (
-        <>
+        <div className="gap-4 space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:space-y-0">
+          <div className="min-w-0 space-y-4">
           <div className="flex items-start gap-3">
             <span aria-hidden className="zellige grid size-12 shrink-0 place-items-center rounded-2xl"><Mic className="size-6" /></span>
           <Card aria-live="polite" aria-busy={busy} className="min-w-0 flex-1 rounded-ss-md">
@@ -210,7 +241,9 @@ export function InterviewRoom(props: Props) {
               <Button onClick={submit} disabled={busy || !answer.trim()}>{t("room.submit")}</Button>
             </div>
           )}
-        </>
+          </div>
+          <CameraPanel camera={camera} />
+        </div>
       )}
       {!completed && answered.length > 0 && (
         <Button variant="ghost" disabled={pending || busy} onClick={() => startTransition(() => finishInterview(id))}>{t("room.finish")}</Button>
