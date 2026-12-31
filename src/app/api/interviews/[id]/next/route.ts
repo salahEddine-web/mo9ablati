@@ -15,10 +15,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { id } = await params;
     const body = nextSchema.safeParse(await request.json());
     if (!body.success) throw new AppError("invalid");
-    const { answer, questionId, viaVoice } = body.data;
+    const { answer, questionId, viaVoice, metrics } = body.data;
 
     // La réponse est enregistrée AVANT tout appel à l'IA.
-    if (answer && questionId) await saveAnswer(user.id, id, questionId, answer, viaVoice);
+    if (answer && questionId) await saveAnswer(user.id, id, questionId, answer, viaVoice, metrics);
     await rateLimit(`recruiter:${user.id}`, 60, 600);
 
     const encoder = new TextEncoder();

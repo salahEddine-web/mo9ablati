@@ -275,6 +275,8 @@ model Answer {
   // Retour par question (points forts, faibles, citation, version améliorée),
   // validé par Zod avant écriture.
   evaluation      Json?
+  // Durée, débit et compteurs de la caméra (src/lib/presence.ts). Aucune image.
+  metrics         Json?
   score           Int?
   createdAt       DateTime @default(now())
 
