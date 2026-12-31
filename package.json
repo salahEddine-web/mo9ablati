@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "node scripts/copy-mediapipe.mjs && prisma generate && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -17,12 +17,13 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "postinstall": "prisma generate",
-    "vercel-build": "prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma migrate deploy && tsx prisma/seed.ts; fi && next build"
+    "postinstall": "node scripts/copy-mediapipe.mjs && prisma generate",
+    "vercel-build": "node scripts/copy-mediapipe.mjs && prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma migrate deploy && tsx prisma/seed.ts; fi && next build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@auth/prisma-adapter": "^2.11.3",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
