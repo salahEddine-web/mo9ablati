@@ -203,7 +203,7 @@ export function InterviewRoom(props: Props) {
         <div className="gap-4 space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:space-y-0">
           <div className="min-w-0 space-y-4">
           <div className="flex items-start gap-3">
-            <span aria-hidden className="zellige grid size-12 shrink-0 place-items-center rounded-2xl"><Mic className="size-6" /></span>
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Mic className="size-5" /></span>
           <Card aria-live="polite" aria-busy={busy} className="min-w-0 flex-1 rounded-ss-md">
             {open?.isFollowUp && <Badge className="mb-2">{t("room.followUp")}</Badge>}
             <p className="text-lg font-medium" dir="auto">{open?.text ?? (streamed || t("room.thinking"))}</p>
@@ -213,7 +213,7 @@ export function InterviewRoom(props: Props) {
           </Card>
           </div>
           {voiceMode && voice.noVoice && (
-            <p role="status" className="rounded-2xl bg-accent p-3 text-sm text-accent-foreground">{t("voice.noVoice")}</p>
+            <p role="status" className="rounded-[10px] bg-warning p-3 text-sm text-warning-foreground">{t("voice.noVoice")}</p>
           )}
           {error && (
             <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
