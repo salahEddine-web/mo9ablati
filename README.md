@@ -93,6 +93,10 @@ Google : URL de redirection `https://VOTRE-DOMAINE/api/auth/callback/google` (en
 
 L'offre gratuite limite le nombre de requêtes, et Google peut utiliser les données envoyées (CV, réponses) pour améliorer ses produits. Si le quota de `gemini-flash-latest` est trop court, essayez `GEMINI_MODEL="gemini-flash-lite-latest"`. Les conditions de l'API Gemini exigent des utilisateurs majeurs. Pour revenir à Claude, videz `AI_PROVIDER`.
 
+## Caméra pendant l'entretien
+
+Facultative. L'image est analysée dans le navigateur avec MediaPipe : cadrage, regard vers l'écran et mouvements de tête. Aucune image n'est envoyée ni enregistrée, aucune émotion n'est déduite, et ces mesures ne changent pas le score. Le navigateur télécharge le modèle depuis `storage.googleapis.com`. La règle `connect-src` de `next.config.ts` bloque les mesures d'usage que MediaPipe enverrait à Google.
+
 ## Voix naturelles (facultatif)
 
 1. Sur [portal.azure.com](https://portal.azure.com), créez une ressource **Speech** (le niveau gratuit F0 suffit pour essayer).
