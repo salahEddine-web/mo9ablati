@@ -78,16 +78,20 @@ export function useVoice(language: Language, onText: (text: string) => void) {
       const synth = window.speechSynthesis;
       if (!synth) return setNoVoice(true);
       let done = false;
-      const say = () => {
-        if (done) return;
-        done = true;
-        synth.removeEventListener("voiceschanged", say);
+      const retry = () => say();
+      const mine = turn.current;
+      const say = (last = false) => {
+        if (done || mine !== turn.current) return;
         const wanted = SPEECH_LANG[language].toLowerCase();
         const voices = synth.getVoices();
         const tag = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace("_", "-");
         // Les voix « Natural » (intégrées à Edge) passent avant les voix robotiques.
         const natural = (list: SpeechSynthesisVoice[]) => list.find((v) => /natural/i.test(v.name ?? "")) ?? list[0];
         const voice = natural(voices.filter((v) => tag(v) === wanted)) ?? natural(voices.filter((v) => tag(v).startsWith(wanted.slice(0, 2))));
+        // Les voix en ligne (Edge) arrivent parfois après les voix locales : on les attend.
+        if (!voice && !last) return;
+        done = true;
+        synth.removeEventListener("voiceschanged", retry);
         setNoVoice(!voice);
         // Aucune voix pour cette langue : on le signale, la question reste affichée.
         if (!voice && voices.length) return;
@@ -97,10 +101,10 @@ export function useVoice(language: Language, onText: (text: string) => void) {
         if (voice) utterance.voice = voice;
         synth.speak(utterance);
       };
-      // Certains navigateurs chargent la liste des voix en différé.
-      if (synth.getVoices().length) return say();
-      synth.addEventListener("voiceschanged", say);
-      setTimeout(say, 1000);
+      say();
+      if (done) return;
+      synth.addEventListener("voiceschanged", retry);
+      setTimeout(() => say(true), 3000);
     },
     [language],
   );
