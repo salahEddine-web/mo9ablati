@@ -2,10 +2,12 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { Feedback } from "@/components/app/feedback";
+import { Presence } from "@/components/app/presence";
 import { PrintButton } from "@/components/app/print-button";
 import { ReportGenerator } from "@/components/app/report-generator";
 import { Badge, Card, Empty, Hero, ScoreRing, Subtitle } from "@/components/ui/card";
 import { CRITERIA } from "@/lib/options";
+import { summarize } from "@/lib/presence";
 import { requireUser } from "@/server/guard";
 import { orNotFound } from "@/server/page";
 import { getInterview } from "@/server/services/interviews";
@@ -31,6 +33,7 @@ export default async function ReportPage({ params }: { params: Promise<{ locale:
     const status = stale || report?.status === "FAILED" ? "FAILED" : report ? "PENDING" : null;
     return <ReportGenerator key={status} id={id} status={status} />;
   }
+  const presence = summarize(answered.map((q) => q.answers[0]!), interview.language);
   return (
     <div className="space-y-4">
       <Hero title={t("report.title")} subtitle={`${interview.role} · ${interview.createdAt.toLocaleDateString(locale)}`}>
@@ -63,6 +66,7 @@ export default async function ReportPage({ params }: { params: Promise<{ locale:
           </div>
         ))}
       </Card>
+      {presence && <Presence value={presence} />}
       <Subtitle>{t("report.byQuestion")}</Subtitle>
       {answered.map((q) => (
         <Card key={q.id} className="space-y-3">
