@@ -5,7 +5,7 @@ import type { z } from "zod";
 import type { AiOperation, AiStatus } from "@/generated/prisma/enums";
 import { db } from "../db";
 import { AppError } from "../errors";
-import { gemini, GeminiError, geminiModel, isBlocked, type GeminiResult } from "./gemini";
+import { gemini, geminiModel, isBlocked, isOverloaded, type GeminiResult } from "./gemini";
 
 export const isFakeAi = () => process.env.AI_FAKE === "1" && !process.env.VERCEL;
 const geminiEnabled = () => process.env.AI_PROVIDER === "gemini";
@@ -54,7 +54,7 @@ async function logUsage(ctx: Context, model: string, status: AiStatus, startedAt
 
 function geminiFailure(error: unknown) {
   console.error("Erreur API Gemini :", error instanceof Error ? error.message : error);
-  return error instanceof GeminiError && error.status === 429 ? new AppError("rate", 429) : new AppError("ai", 502);
+  return isOverloaded(error) ? new AppError("busy", 503) : new AppError("ai", 502);
 }
 
 const plain = (content: Anthropic.Beta.BetaMessageParam["content"]) =>

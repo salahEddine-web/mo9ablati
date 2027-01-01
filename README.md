@@ -91,7 +91,7 @@ Google : URL de redirection `https://VOTRE-DOMAINE/api/auth/callback/google` (en
 2. Dans `.env` (et sur Vercel) : `AI_PROVIDER="gemini"`, `GEMINI_API_KEY="..."`, et en local `AI_FAKE=0`.
 3. Redémarrez.
 
-L'offre gratuite limite le nombre de requêtes, et Google peut utiliser les données envoyées (CV, réponses) pour améliorer ses produits. Si `gemini-flash-latest` est surchargé, muet ou à court de quota, l'application bascule seule sur `gemini-flash-lite-latest`. Pour utiliser d'abord ce modèle plus léger : `GEMINI_MODEL="gemini-flash-lite-latest"`. Les conditions de l'API Gemini exigent des utilisateurs majeurs. Pour revenir à Claude, videz `AI_PROVIDER`.
+L'offre gratuite limite le nombre de requêtes, et Google peut utiliser les données envoyées (CV, réponses) pour améliorer ses produits. Si `gemini-flash-latest` est surchargé, à court de quota ou muet pendant quelques secondes, l'application essaie aussi `gemini-flash-lite-latest` et garde le premier qui répond. Pour utiliser d'abord ce modèle plus léger : `GEMINI_MODEL="gemini-flash-lite-latest"`. Les conditions de l'API Gemini exigent des utilisateurs majeurs. Pour revenir à Claude, videz `AI_PROVIDER`.
 
 ## Caméra pendant l'entretien
 
