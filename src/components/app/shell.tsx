@@ -5,6 +5,7 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Command } from "cmdk";
 import { ChartNoAxesColumn, Dumbbell, FileText, LayoutDashboard, ListChecks, LogOut, Mic, PanelLeft, Plus, Search, SearchX, Settings, UserRound, Users, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { unstable_isUnrecognizedActionError as isOutdated } from "next/navigation";
 import { startTransition, useEffect, useState, type ReactNode } from "react";
 import { logout } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,16 @@ export type NavGroup = { label: string; items: { href: string; icon: keyof typeo
 type Props = { user: { name: string; email: string }; groups: NavGroup[]; recent: { href: string; label: string }[]; collapsed: boolean; children: ReactNode };
 
 const initials = (name: string) => name.split(/\s+/).map((w) => [...w][0] ?? "").join("").slice(0, 2).toUpperCase();
+
+/** Page ouverte avant un déploiement : l'action n'existe plus, on recharge. */
+async function signOut() {
+  try {
+    await logout();
+  } catch (error) {
+    if (!isOutdated(error)) throw error;
+    window.location.reload();
+  }
+}
 
 export function Shell({ user, groups, recent, collapsed, children }: Props) {
   const t = useTranslations();
@@ -149,7 +160,7 @@ function UserMenu({ user }: { user: Props["user"] }) {
           <Menu.Item asChild className={item}><Link href="/profil"><UserRound className="size-4" aria-hidden />{t("profile")}</Link></Menu.Item>
           <Menu.Item asChild className={item}><Link href="/compte"><Settings className="size-4" aria-hidden />{t("account")}</Link></Menu.Item>
           <Menu.Separator className="my-1.5 h-px bg-border" />
-          <Menu.Item className={item} onSelect={() => startTransition(() => logout())}><LogOut className="size-4 rtl:rotate-180" aria-hidden />{t("logout")}</Menu.Item>
+          <Menu.Item className={item} onSelect={() => startTransition(signOut)}><LogOut className="size-4 rtl:rotate-180" aria-hidden />{t("logout")}</Menu.Item>
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>

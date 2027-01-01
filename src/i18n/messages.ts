@@ -63,6 +63,7 @@ export const MESSAGES = {
   "error.tooLarge": ["Fichier trop volumineux (5 Mo maximum).", "الملف كبير جداً (5 ميغابايت كحد أقصى).", "File too large (5 MB maximum)."],
   "error.credentials": ["E-mail ou mot de passe incorrect.", "البريد أو كلمة المرور غير صحيحة.", "Wrong email or password."],
   "error.exists": ["Un compte existe déjà avec cet e-mail.", "يوجد حساب بهذا البريد.", "An account already exists for this email."],
+  "error.updated": ["Le site vient d'être mis à jour. Copiez votre texte si besoin, puis rechargez la page.", "تم تحديث الموقع للتو. انسخ نصك إن لزم الأمر، ثم أعد تحميل الصفحة.", "The site has just been updated. Copy your text if needed, then reload the page."],
   "error.generic": ["Une erreur est survenue.", "حدث خطأ.", "Something went wrong."],
 
   "common.save": ["Enregistrer", "حفظ", "Save"],
@@ -70,6 +71,7 @@ export const MESSAGES = {
   "common.send": ["Envoyer", "إرسال", "Send"],
   "common.loading": ["Chargement…", "جارٍ التحميل…", "Loading…"],
   "common.retry": ["Réessayer", "إعادة المحاولة", "Retry"],
+  "common.reload": ["Recharger la page", "إعادة تحميل الصفحة", "Reload the page"],
   "common.optional": ["facultatif", "اختياري", "optional"],
   "common.empty": ["Rien ici pour l'instant.", "لا يوجد شيء بعد.", "Nothing here yet."],
   "common.delete": ["Supprimer", "حذف", "Delete"],

@@ -194,3 +194,50 @@ test("menu : recherche au clavier, repli mémorisé, tiroir mobile et déconnexi
   await page.goto("/fr/tableau-de-bord");
   await expect(page).toHaveURL(/connexion/);
 });
+
+test("page ouverte avant une mise à jour du site : message clair, saisie gardée, puis rechargement", async ({ page }) => {
+  // Un identifiant d'action valide mais inconnu : ce qu'envoie une page de l'ancienne version.
+  const outdated = async () =>
+    page.route("**/*", (route) => {
+      const headers = route.request().headers();
+      return headers["next-action"] ? route.continue({ headers: { ...headers, "next-action": headers["next-action"].replace(/.{8}$/, "00000000") } }) : route.fallback();
+    });
+  await outdated();
+  await page.goto("/fr/connexion");
+  await page.getByLabel("E-mail").fill("quelquun@example.com");
+  await page.getByLabel("Mot de passe").fill("un-mot-de-passe");
+  const answer = page.waitForResponse((r) => r.request().method() === "POST");
+  await page.getByRole("button", { name: "Connexion", exact: true }).click();
+  expect((await answer).status()).toBe(409);
+  await expect(page.getByText("Le site vient d'être mis à jour")).toBeVisible();
+  await expect(page.getByLabel("E-mail")).toHaveValue("quelquun@example.com");
+
+  await page.unrouteAll();
+  await page.getByRole("button", { name: "Recharger la page" }).click();
+  await register(page);
+
+  // Sans formulaire : l'écran d'erreur propose de recharger.
+  await page.goto("/fr/entretiens/nouveau");
+  await page.getByLabel("Poste", { exact: true }).fill("Vendeur");
+  await page.getByRole("button", { name: "Lancer l'entretien" }).click();
+  await page.waitForURL(/\/entretiens\/c/);
+  await expect(page.getByText("Question 1 sur 5")).toBeVisible();
+  await outdated();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByText("Le site vient d'être mis à jour")).toBeVisible();
+  await page.unrouteAll();
+  await page.getByRole("button", { name: "Recharger la page" }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Reprendre" })).toBeVisible();
+
+  // Déconnexion : la page se recharge seule, puis le bouton fonctionne.
+  await outdated();
+  const logout = async () => {
+    await page.getByRole("button", { name: "Menu du compte" }).click();
+    await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
+  };
+  await Promise.all([page.waitForEvent("load"), logout()]);
+  await page.unrouteAll();
+  await logout();
+  await page.waitForURL(/\/fr$/);
+});
