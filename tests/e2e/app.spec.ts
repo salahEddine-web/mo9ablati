@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { gamePool } from "../../src/lib/games";
 
 const unique = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 
@@ -240,4 +241,63 @@ test("page ouverte avant une mise à jour du site : message clair, saisie gardé
   await page.unrouteAll();
   await logout();
   await page.waitForURL(/\/fr$/);
+});
+
+test("jeux de concentration : partie, pause, record et export", async ({ page }) => {
+  await register(page);
+  await page.goto("/fr/entrainement");
+  await page.getByRole("link", { name: /Question éclair/ }).click();
+  await page.getByText("Sans chrono", { exact: true }).click();
+  await page.getByRole("button", { name: "Jouer" }).click();
+  const questions = gamePool("eclair", "fr");
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.getByText(`Manche ${i} sur 5`)).toBeVisible();
+    const shown = await page.locator("main p[tabindex]").innerText();
+    await page.getByRole("button", { name: "J'ai lu" }).click();
+    await expect(page.getByText(shown)).toHaveCount(0);
+    await page.getByRole("button", { name: questions.find((q) => q.text === shown)!.options[0] }).click();
+    await page.getByRole("button", { name: "Continuer" }).click();
+  }
+  await expect(page.getByRole("img", { name: "Score de la partie : 100/100" })).toBeVisible();
+  await page.getByRole("link", { name: "Retour aux exercices" }).click();
+  await expect(page.getByText("Record : 100/100")).toBeVisible();
+
+  // Une erreur coûte un quart de la manche ; la pause cache la partie.
+  await page.getByRole("link", { name: /L'ordre STAR/ }).click();
+  await page.getByRole("button", { name: "Jouer" }).click();
+  const stories = gamePool("star", "fr");
+  for (let i = 1; i <= 3; i++) {
+    await expect(page.getByText(`Manche ${i} sur 3`)).toBeVisible();
+    const title = await page.locator("main p > span.font-display").innerText();
+    const steps = stories.find((s) => s.text === title)!.options;
+    if (i === 1) {
+      await page.getByRole("button", { name: steps[3] }).click();
+      await expect(page.getByText(/Ce n'est pas «\sSituation\s»/)).toBeVisible();
+      await page.getByRole("button", { name: "Pause" }).click();
+      await expect(page.getByRole("button", { name: steps[0] })).toBeHidden();
+      await page.getByRole("button", { name: "Reprendre" }).click();
+    }
+    for (const step of steps) await page.getByRole("button", { name: step }).click();
+    await page.getByRole("button", { name: "Continuer" }).click();
+  }
+  await expect(page.getByRole("img", { name: "Score de la partie : 92/100" })).toBeVisible();
+  await noHorizontalScroll(page);
+  const data = await (await page.request.get("/api/export")).json();
+  expect(data.gameScores.map((g: { score: number }) => g.score).sort()).toEqual([100, 92]);
+});
+
+test("jeu chronométré : le temps écoulé compte comme une erreur", async ({ page }) => {
+  await register(page);
+  await page.goto("/ar/entrainement/jeux/precis");
+  await page.getByRole("button", { name: "العب" }).click();
+  await expect(page.getByText(/انتهى الوقت/)).toBeVisible();
+  await page.getByRole("button", { name: "متابعة" }).click();
+  // En arabe, « دقيق » est à gauche : la flèche gauche le choisit.
+  const sentence = await page.locator("main div[tabindex] p").innerText();
+  const precise = gamePool("precis", "ar").find((s) => s.text === sentence)!.options[0] === "precise";
+  await page.keyboard.press(precise ? "ArrowLeft" : "ArrowRight");
+  await expect(page.getByText(/إجابة صحيحة/)).toBeVisible();
+  await expect(page.getByText("الجولة 3 من 10")).toBeVisible();
+  await page.goto("/fr/entrainement/jeux/inconnu");
+  await expect(page.getByText("Page introuvable.")).toBeVisible();
 });
