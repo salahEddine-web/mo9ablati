@@ -122,9 +122,14 @@ test("import du CV, exercice refait et comparé, export puis suppression du comp
   await box.fill("Première réponse courte.");
   await page.getByRole("button", { name: "Envoyer" }).click();
   await expect(page.getByRole("heading", { name: "Version 1" })).toBeVisible();
-  await box.fill("Deuxième réponse, plus détaillée, avec un projet réalisé à Rabat.");
+  // Le texte non envoyé survit à un rechargement, puis le brouillon disparaît une fois corrigé.
+  const second = "Deuxième réponse, plus détaillée, avec un projet réalisé à Rabat.";
+  await box.fill(second);
+  await page.reload();
+  await expect(box).toHaveValue(second);
   await page.getByRole("button", { name: "Envoyer" }).click();
   await expect(page.getByText("Comparez vos deux dernières versions")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("draft:")).length)).toBe(0);
 
   const data = await (await page.request.get("/api/export")).json();
   expect(data.resumes).toHaveLength(1);

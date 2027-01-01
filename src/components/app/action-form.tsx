@@ -46,7 +46,7 @@ export function ActionForm({ action, submit, variant, className, wide, sticky, c
       className={className ?? "space-y-4"}
     >
       {children}
-      {state.error && <p role="alert" className="rise rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm font-medium text-danger">{t(`error.${state.error}`)}</p>}
+      {state.error && <p role="alert" className="rise rounded-xl bg-danger/10 px-3.5 py-2.5 text-sm font-medium text-danger">{t(state.error === "ai" || state.error === "busy" ? `error.${state.error}Form` : `error.${state.error}`)}</p>}
       {state.ok && <p role="status" className="pop flex items-center gap-1.5 text-sm font-medium text-success"><Check className="size-4" aria-hidden />{t("common.saved")}</p>}
       {state.error === "updated" ? (
         <Button type="button" className="justify-self-start" onClick={() => window.location.reload()}>{t("common.reload")}</Button>

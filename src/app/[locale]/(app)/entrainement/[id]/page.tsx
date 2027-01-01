@@ -31,7 +31,7 @@ export default async function PracticePage({ params }: { params: Promise<{ local
       </Scene>
       <Card className="space-y-3">
         <Subtitle>{t("practice.new")}</Subtitle>
-        <PracticeAnswer key={attempts.length} interviewId={id} language={interview.language} initial={attempts[0]?.content ?? ""} />
+        <PracticeAnswer key={attempts.length} interviewId={id} language={interview.language} attempt={attempts.length + 1} initial={attempts[0]?.content ?? ""} />
       </Card>
       {attempts.length > 1 && (
         <>
