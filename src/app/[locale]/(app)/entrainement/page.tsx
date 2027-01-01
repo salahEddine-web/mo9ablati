@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { practise } from "@/app/actions/user";
 import { ActionForm } from "@/components/app/action-form";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Empty, PageHeader } from "@/components/ui/card";
+import { Badge, Card, Empty, order, PageHeader } from "@/components/ui/card";
 import { Field, Select } from "@/components/ui/field";
 import { DIFFICULTIES, EXERCISES, LANGUAGES, TYPES } from "@/lib/options";
 import { db } from "@/server/db";
@@ -39,7 +39,7 @@ export default async function Practice({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-4">
       <PageHeader title={t("practice.title")} subtitle={t("practice.star")} />
-      <form className="grid items-end gap-3 rounded-[14px] border border-border bg-card p-4 sm:grid-cols-3 xl:grid-cols-6">
+      <form className="grid grid-cols-2 items-end gap-3 rounded-[20px] border border-border bg-card p-4 shadow-lift sm:grid-cols-3 xl:grid-cols-6">
         {select("language", t("setup.language"), LANGUAGES, language, false)}
         {select("field", t("profile.field"), fields.map((f) => f.field), q.field)}
         {select("type", t("setup.type"), TYPES, q.type)}
@@ -48,11 +48,11 @@ export default async function Practice({ searchParams }: { searchParams: Promise
         <Button variant="outline">{t("common.filter")}</Button>
       </form>
       {items.length === 0 && <Empty>{t("common.empty")}</Empty>}
-      <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-      {items.map((item) => (
-        <Card key={item.id} className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-2"><Badge>{t(`opt.${item.kind}`)}</Badge><Badge>{t(`opt.${item.difficulty}`)}</Badge><Badge>{item.field}</Badge></div>
-          <p className="font-medium" dir="auto">{item.text}</p>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {items.map((item, i) => (
+        <Card key={item.id} className="rise group flex flex-col gap-3 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl" style={order(Math.min(i, 8))}>
+          <div className="flex flex-wrap gap-1.5"><Badge tone="primary">{t(`opt.${item.kind}`)}</Badge><Badge>{t(`opt.${item.difficulty}`)}</Badge><Badge>{item.field}</Badge></div>
+          <p className="font-display text-lg font-semibold leading-snug" dir="auto">{item.text}</p>
           {item.tips && <p className="text-sm text-muted-foreground" dir="auto">{item.tips}</p>}
           <ActionForm action={practise} submit={t("practice.try")} variant="outline" className="mt-auto space-y-3"><input type="hidden" name="bankItemId" value={item.id} /></ActionForm>
         </Card>

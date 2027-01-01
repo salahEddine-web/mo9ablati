@@ -1,15 +1,18 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
+import { FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Field, Input } from "@/components/ui/field";
 import { useRouter } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+import { Star } from "./star";
 
 export function ResumeUpload({ userId, direct }: { userId: string; direct: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function send(file: File) {
@@ -40,10 +43,13 @@ export function ResumeUpload({ userId, direct }: { userId: string; direct: boole
 
   return (
     <div className="space-y-2">
-      <Field label={t("profile.upload")}>
-        <Input type="file" accept="application/pdf" disabled={busy} onChange={(e) => e.target.files?.[0] && void send(e.target.files[0])} />
-      </Field>
-      {busy && <p role="status">{t("common.loading")}</p>}
+      {/* Le champ couvre toute la zone : clic, clavier et dépôt de fichier restent natifs. */}
+      <label onDragOver={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)} className={cn("relative flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-7 text-center transition duration-300 focus-within:border-primary hover:border-primary/60 hover:bg-soft/50", over ? "scale-[1.01] border-primary bg-soft" : "border-border")}>
+        {busy ? <Star state="thinking" className="size-9" /> : <FileUp className={cn("size-9 text-primary transition-transform duration-300", over && "-translate-y-1")} strokeWidth={1.5} aria-hidden />}
+        <span className="text-base font-medium" role={busy ? "status" : undefined}>{t(busy ? "common.loading" : "profile.drop")}</span>
+        <span className="text-xs text-muted-foreground">{t("profile.upload")}</span>
+        <input type="file" accept="application/pdf" disabled={busy} className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => e.target.files?.[0] && void send(e.target.files[0])} />
+      </label>
       {error && <p role="alert" className="text-danger">{t(`error.${error}`)}</p>}
     </div>
   );
