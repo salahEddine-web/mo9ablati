@@ -15,6 +15,7 @@ export async function exportData(userId: string) {
       resumes: { select: { fileName: true, sizeBytes: true, extractedText: true, correctedText: true, createdAt: true } },
       interviews: { include: { questions: { include: { answers: true } }, report: true } },
       refusalAnalyses: true,
+      gameScores: { select: { game: true, score: true, createdAt: true } },
       usageLogs: { select: { operation: true, model: true, inputTokens: true, outputTokens: true, createdAt: true } },
     },
   });

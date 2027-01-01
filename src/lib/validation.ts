@@ -1,6 +1,7 @@
-import { metricsSchema } from "./presence";
 import { z } from "zod";
+import { GAME_IDS } from "./games";
 import { DIFFICULTIES, DURATIONS, EDUCATION, EXERCISES, EXPERIENCE, LANGUAGES, MODES, STYLES, TYPES } from "./options";
+import { metricsSchema } from "./presence";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const optional = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
@@ -36,6 +37,7 @@ export const nextSchema = z.object({
 export const refusalSchema = z
   .object({ language: z.enum(LANGUAGES), role: optional(120), description: optional(5000), rejectionMail: optional(5000) })
   .refine((v) => v.description || v.rejectionMail);
+export const gameSchema = z.object({ game: z.enum(GAME_IDS), score: z.int().min(0).max(100) });
 export const bankSchema = z.object({
   field: text(80),
   type: z.enum(TYPES),

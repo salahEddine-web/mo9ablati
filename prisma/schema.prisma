@@ -141,6 +141,7 @@ model User {
   interviews      Interview[]
   refusalAnalyses RefusalAnalysis[]
   usageLogs       UsageLog[]
+  gameScores      GameScore[]
 
   @@index([createdAt])
 }
@@ -346,6 +347,20 @@ model RefusalAnalysis {
   interviews Interview[]
 
   @@index([userId, createdAt])
+}
+
+// Une ligne par partie terminée. « game » est une clé de GAMES (src/lib/games.ts) :
+// ajouter un jeu ne demande pas de migration.
+model GameScore {
+  id        String   @id @default(cuid())
+  userId    String
+  game      String
+  score     Int // 0 à 100
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, game])
 }
 
 // ──────────────────────────── Exploitation ──────────────────────────────

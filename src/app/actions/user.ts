@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { answerSchema, interviewSchema, profileSchema, refusalSchema } from "@/lib/validation";
+import { answerSchema, gameSchema, interviewSchema, profileSchema, refusalSchema } from "@/lib/validation";
 import { signOut } from "@/server/auth";
 import { db } from "@/server/db";
 import { AppError } from "@/server/errors";
 import { requireUser } from "@/server/guard";
 import { deleteAccount } from "@/server/services/account";
+import { saveGame } from "@/server/services/games";
 import * as interviews from "@/server/services/interviews";
 import { startPractice, submitPractice } from "@/server/services/practice";
 import { analyseRefusal, getRefusal } from "@/server/services/refusal";
@@ -68,6 +69,14 @@ export async function practise(_: State, form: FormData): Promise<State> {
   return run(async () => {
     const { id } = await user();
     await go(`/entrainement/${await startPractice(id, String(form.get("bankItemId")))}`);
+  });
+}
+
+export async function recordGame(game: string, score: number): Promise<State> {
+  return run(async () => {
+    const { id } = await user();
+    const data = gameSchema.parse({ game, score });
+    await saveGame(id, data.game, data.score);
   });
 }
 
