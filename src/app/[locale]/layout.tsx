@@ -7,6 +7,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { LanguagePicker, ThemeToggle } from "@/components/app/header-tools";
 import { Shell, type NavGroup } from "@/components/app/shell";
+import { Splash } from "@/components/app/splash";
 import { Logo } from "@/components/app/star";
 import { Button } from "@/components/ui/button";
 import { Link, routing } from "@/i18n/routing";
@@ -49,6 +50,7 @@ export default async function Layout({ children, params }: { children: React.Rea
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={GeistSans.variable} suppressHydrationWarning>
       <body className="font-sans">
+        <Splash tagline={t("home.title")} />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <NextIntlClientProvider>
             <a href="#main" className="sr-only focus:not-sr-only focus:block focus:p-3">{t("app.skip")}</a>

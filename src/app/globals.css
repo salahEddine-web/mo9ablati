@@ -168,6 +168,21 @@ body {
   animation: shimmer 1.5s ease-in-out infinite;
 }
 
+/* Écran d'ouverture, affiché tant que <html> porte data-splash. */
+.splash { display: none; position: fixed; }
+[data-splash] .splash { display: grid; animation: splash-out 0.5s ease-in-out 1.9s forwards; }
+.splash-logo { animation: pop 0.7s var(--spring) backwards; }
+.splash-letter { animation: letter 0.6s var(--ease) backwards; animation-delay: calc(0.35s + var(--i) * 45ms); }
+.splash-line { animation: line 0.6s var(--ease) 0.95s backwards; }
+.splash-tagline { animation: rise 0.6s var(--ease) 1.05s backwards; }
+/* Chargement d'une page : discret si elle arrive tout de suite. */
+.loader { animation: fade 0.3s ease-out 0.12s backwards; }
+.loader-bar::before { content: ""; display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--primary); animation: slide-across 1.2s ease-in-out infinite; }
+
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@keyframes letter { from { opacity: 0; translate: 0 100%; } }
+@keyframes line { from { scale: 0 1; } }
+@keyframes slide-across { from { translate: -100%; } to { translate: 250%; } }
 @keyframes rise { from { opacity: 0; translate: 0 14px; } }
 @keyframes pop { from { opacity: 0; scale: 0.7; } }
 @keyframes bar-in { from { width: 0; } }
@@ -213,6 +228,9 @@ body {
 .khatam[data-state="listening"] .outer { animation: breathe 1.4s ease-in-out infinite; }
 .khatam[data-state="listening"] .core { animation: breathe 0.7s ease-in-out infinite; }
 
+.khatam[data-state="loading"] .outer { animation: turn 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.khatam .orbit { fill: none; stroke: var(--star); stroke-width: 1.1; stroke-dasharray: 6 4; stroke-dashoffset: 3; stroke-linecap: round; scale: 1.4; animation: turn 12s linear infinite reverse; }
+
 /* Fond glissant de l'élément choisi ; sans ancres CSS, l'élément garde son propre fond. */
 .slide { position: relative; isolation: isolate; anchor-scope: --chosen; }
 .slide-pill { display: none; }
@@ -254,6 +272,7 @@ details[open] > summary .turn { rotate: 180deg; }
     scroll-behavior: auto !important;
   }
   ::view-transition-new(root) { animation: none; }
+  .splash { display: none !important; }
 }
 @media print {
   :root, .dark { --sidebar: #fff; --background: #fff; --foreground: #000; --card: #fff; --muted: #eee; --muted-foreground: #333; --border: #ccc; --lift: none; --ink: #fff; --ink-soft: #eee; --ink-foreground: #000; --ink-muted: #333; --primary: #2338d9; --soft: #e8ebff; --success: #08745a; --warning: #fdf0cf; --warning-foreground: #6b4300; --danger: #b3261e; }

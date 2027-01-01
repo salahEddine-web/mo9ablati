@@ -306,3 +306,14 @@ test("jeu chronométré : le temps écoulé compte comme une erreur", async ({ p
   await page.goto("/fr/entrainement/jeux/inconnu");
   await expect(page.getByText("Page introuvable.")).toBeVisible();
 });
+
+test("écran d'ouverture : une fois par onglet, puis la page est utilisable", async ({ page }) => {
+  await page.goto("/fr", { waitUntil: "commit" });
+  const splash = page.locator(".splash");
+  await expect(splash).toBeVisible();
+  await expect(splash).toBeHidden();
+  await page.reload();
+  await expect(splash).toBeHidden();
+  await page.getByRole("link", { name: "Se connecter" }).click();
+  await expect(page.getByLabel("E-mail")).toBeVisible();
+});

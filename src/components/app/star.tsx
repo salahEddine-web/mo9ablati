@@ -28,6 +28,17 @@ export function Logo({ className, plain }: { className?: string; plain?: boolean
   );
 }
 
+/** Logo des écrans de chargement : l'étoile tourne, la lettre reste droite et lisible. */
+export function SpinningLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" data-state="loading" className={cn("khatam shrink-0", className)} aria-hidden>
+      <path className="orbit" d={OUTER} pathLength={80} />
+      <path className="outer" d={OUTER} fill="#4053f0" />
+      <text x="50" y="62" textAnchor="middle" fontSize="48" fontWeight="700" fill="#fff" fontFamily="Readex Pro Variable, sans-serif">م</text>
+    </svg>
+  );
+}
+
 const PIECES = Array.from({ length: 18 }, (_, i) => {
   const angle = (i / 18) * Math.PI * 2;
   const far = 90 + ((i * 47) % 70);
