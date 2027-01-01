@@ -1,19 +1,23 @@
 "use client";
 
-import { Mic } from "lucide-react";
+import { ChevronDown, Mic, Pause, Play, SendHorizontal, Square, Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { finishInterview, pauseInterview, saveDraft } from "@/app/actions/user";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, Empty } from "@/components/ui/card";
+import { Badge, Scene, Title } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/field";
 import { useRouter } from "@/i18n/routing";
 import type { Language } from "@/lib/options";
-import { CameraPanel, useCamera } from "./camera";
+import { cn } from "@/lib/utils";
+import { CameraControl, CameraView, useCamera } from "./camera";
+import { Star, type StarState } from "./star";
 import { useVoice } from "./voice";
+import { Words } from "./words";
 
 type Props = {
   id: string;
+  role: string;
   language: Language;
   voiceMode: boolean;
   paused: boolean;
@@ -24,7 +28,11 @@ type Props = {
   questions: { id: string; text: string; isFollowUp: boolean; answer: string | null }[];
 };
 
-const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+const clock = (s: number) => {
+  const two = (n: number) => String(n).padStart(2, "0");
+  const hours = Math.floor(s / 3600);
+  return `${hours ? `${hours}:` : ""}${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+};
 
 export function InterviewRoom(props: Props) {
   const { id, language, voiceMode, paused, completed, planned, questions } = props;
@@ -163,91 +171,118 @@ export function InterviewRoom(props: Props) {
     void send(body);
   }
 
+  function togglePause() {
+    voice.stop();
+    camera.stop();
+    startTransition(() => pauseInterview(id, !paused));
+  }
+
+  const steps = questions.filter((q) => !q.isFollowUp && q.answer !== null).length;
+  const live = !paused && !completed;
+  const star: StarState = paused ? "still" : completed ? "idle" : voice.listening ? "listening" : voice.speaking ? "speaking" : open ? "idle" : streamed ? "speaking" : "thinking";
+  const status = voice.listening ? "listening" : voice.speaking ? "speaking" : open ? "yourTurn" : streamed ? "speaking" : "thinking";
+  const text = open?.text ?? streamed;
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold">{t("room.progress", { current: Math.min(current, planned), total: planned })}</p>
-        <div className="flex items-center gap-2">
-          <time className="tabular-nums" dir="ltr">{clock(elapsed)}</time>
-          {!completed && (
-            <Button variant="outline" disabled={pending || busy} onClick={() => { voice.stop(); camera.stop(); startTransition(() => pauseInterview(id, !paused)); }}>
-              {paused ? t("room.resume") : t("room.pause")}
+    // Sur téléphone la scène occupe tout l'écran ; sur ordinateur elle garde ses marges.
+    <Scene className="flex flex-1 flex-col max-lg:-m-4 max-lg:rounded-none sm:max-lg:-m-5">
+      <div className="space-y-3 border-b border-white/10 p-4 lg:px-6">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <Title className="truncate text-nowrap text-base" dir="auto">{props.role}</Title>
+            <p className="text-sm text-ink-muted">{t("room.progress", { current: Math.min(current, planned), total: planned })}</p>
+          </div>
+          <time className="text-sm tabular-nums text-ink-muted" dir="ltr">{clock(elapsed)}</time>
+          {live && (
+            <Button variant="outline" aria-label={t("room.pause")} className="max-sm:w-11 max-sm:px-0" disabled={pending || busy} onClick={togglePause}>
+              <Pause className="size-4" aria-hidden /><span className="max-sm:hidden">{t("room.pause")}</span>
             </Button>
           )}
         </div>
+        <div className="flex gap-1.5" role="progressbar" aria-label={t("dash.colProgress")} aria-valuemin={0} aria-valuemax={planned} aria-valuenow={steps}>
+          {Array.from({ length: planned }, (_, i) => <span key={i} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-700", i < steps ? "bg-primary" : i === steps && live ? "bg-primary/45" : "bg-white/12")} />)}
+        </div>
       </div>
-      <progress className="w-full" max={planned} value={questions.filter((q) => !q.isFollowUp && q.answer !== null).length} />
 
       {answered.length > 0 && (
-        <details className="rounded-xl border border-border p-3 text-sm">
-          <summary className="cursor-pointer font-medium">{t("dash.history")} ({answered.length})</summary>
-          <ul className="mt-3 space-y-3">
+        <details className="border-b border-white/10 px-4 lg:px-6">
+          <summary className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-ink-muted">{t("dash.history")} ({answered.length})<ChevronDown className="turn size-4" aria-hidden /></summary>
+          <ul className="space-y-4 pb-4">
             {answered.map((q) => (
-              <li key={q.id} dir="auto">
+              <li key={q.id} dir="auto" className="space-y-1">
                 <p className="font-medium">{q.text}</p>
-                <p className="whitespace-pre-wrap text-muted-foreground">{q.answer}</p>
+                <p className="whitespace-pre-wrap border-s-2 border-primary/50 ps-3 text-ink-muted">{q.answer}</p>
               </li>
             ))}
           </ul>
         </details>
       )}
 
-      {paused ? (
-        <Empty>{t("room.paused")}</Empty>
-      ) : completed ? (
-        <Card className="space-y-3">
-          <p>{t("room.finished")}</p>
-          <Button onClick={() => router.push(`/rapports/${id}`)}>{t("dash.report")}</Button>
-        </Card>
-      ) : (
-        <div className="gap-4 space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:space-y-0">
-          <div className="min-w-0 space-y-4">
-          <div className="flex items-start gap-3">
-            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Mic className="size-5" /></span>
-          <Card aria-live="polite" aria-busy={busy} className="min-w-0 flex-1 rounded-ss-md">
-            {open?.isFollowUp && <Badge className="mb-2">{t("room.followUp")}</Badge>}
-            <p className="text-lg font-medium" dir="auto">{open?.text ?? (streamed || t("room.thinking"))}</p>
-            {voiceMode && open && (
-              <Button variant="ghost" className="mt-2" onClick={() => void voice.speak(open.text, { interviewId: id, questionId: open.id })}>{t("voice.listen")}</Button>
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-5 px-4 py-6 sm:px-6">
+        <div className={cn("flex items-center gap-4", !live && "flex-col text-center")}>
+          <Star state={star} className={cn("shrink-0", live ? "size-18 sm:size-24" : "size-28")} />
+          <div className="min-w-0 flex-1">
+            {live ? (
+              <>
+                <p className="text-base font-medium">{t(`room.${status}`)}</p>
+                {open?.isFollowUp && <Badge tone="warning" className="mt-1.5">{t("room.followUp")}</Badge>}
+              </>
+            ) : (
+              <p className="font-display text-xl font-semibold">{t(paused ? "room.paused" : "room.finished")}</p>
             )}
-          </Card>
           </div>
-          {voiceMode && voice.noVoice && (
-            <p role="status" className="rounded-[10px] bg-warning p-3 text-sm text-warning-foreground">{t("voice.noVoice")}</p>
-          )}
-          {error && (
-            <div role="alert" className="flex flex-wrap items-center gap-3 text-danger">
-              <p>{t(`error.${error}`)}</p>
-              <Button variant="outline" onClick={() => { setError(null); router.refresh(); }}>{t("common.retry")}</Button>
+          {live && <CameraView camera={camera} />}
+        </div>
+
+        {paused && <Button size="lg" className="pop mx-auto" disabled={pending} onClick={togglePause}><Play className="size-5" aria-hidden />{t("room.resume")}</Button>}
+        {completed && <Button size="lg" className="pop mx-auto" onClick={() => router.push(`/rapports/${id}`)}>{t("dash.report")}</Button>}
+
+        {live && (
+          <>
+            <div aria-live="polite" aria-busy={busy} className="min-h-20">
+              <p className="font-display text-[1.375rem] font-semibold leading-snug text-pretty sm:text-[1.75rem]" dir="auto"><Words text={text} /></p>
             </div>
-          )}
-          {open && (
-            <div className="space-y-3">
-              {voiceMode && (
-                <div className="space-y-2">
-                  {voice.supported ? (
-                    <>
-                      <p className="text-xs text-muted-foreground">{t("voice.consent")}</p>
-                      <Button variant="outline" aria-pressed={voice.listening} onClick={voice.listening ? voice.stop : voice.start}>
-                        {voice.listening ? t("voice.stop") : t("voice.record")}
-                      </Button>
-                    </>
-                  ) : (
-                    <p role="status" className="text-sm">{t("voice.unsupported")}</p>
-                  )}
-                </div>
-              )}
-              <Textarea aria-label={t("room.answer")} placeholder={t("room.answer")} value={answer} maxLength={6000} rows={6} onChange={(e) => setAnswer(e.target.value)} />
-              <Button onClick={submit} disabled={busy || !answer.trim()}>{t("room.submit")}</Button>
+            {voiceMode && open && (
+              <Button variant="ghost" className="-ms-2 self-start text-primary" onClick={() => void voice.speak(open.text, { interviewId: id, questionId: open.id })}><Volume2 className="size-4.5" aria-hidden />{t("voice.listen")}</Button>
+            )}
+            {voiceMode && voice.noVoice && <p role="status" className="rounded-xl bg-warning p-3 text-sm text-warning-foreground">{t("voice.noVoice")}</p>}
+            {error && (
+              <div role="alert" className="rise flex flex-wrap items-center gap-3 rounded-2xl bg-danger/10 p-3 text-danger">
+                <p className="min-w-48 flex-1">{t(`error.${error}`)}</p>
+                <Button variant="outline" onClick={() => { setError(null); router.refresh(); }}>{t("common.retry")}</Button>
+              </div>
+            )}
+            {open && <CameraControl camera={camera} />}
+          </>
+        )}
+        {!completed && answered.length > 0 && (
+          <Button variant="ghost" className={cn("text-ink-muted", live ? "-ms-4 self-start" : "mx-auto")} disabled={pending || busy} onClick={() => startTransition(() => finishInterview(id))}>{t("room.finish")}</Button>
+        )}
+      </div>
+
+      {/* Réponse : toujours sous le pouce. */}
+      {live && open && (
+        <div className="rise sticky bottom-0 z-10 border-t border-white/10 bg-ink/90 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 backdrop-blur-lg sm:px-6">
+          <div className="mx-auto max-w-3xl space-y-2">
+            {voiceMode && <p role={voice.supported ? undefined : "status"} className="text-xs text-ink-muted">{t(voice.supported ? "voice.consent" : "voice.unsupported")}</p>}
+            <div className={cn("rounded-3xl border bg-ink-soft p-2 transition-[border-color,box-shadow] duration-300 focus-within:border-primary focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--primary)_18%,transparent)]", voice.listening ? "border-star" : "border-white/15")}>
+              <Textarea aria-label={t("room.answer")} placeholder={t("room.answer")} value={answer} maxLength={6000} rows={2} onChange={(e) => setAnswer(e.target.value)} className="field-sizing-content max-h-[36svh] min-h-16 resize-none border-0 bg-transparent px-3 focus:shadow-none lg:min-h-20 lg:text-base" />
+              <div className="flex items-center gap-2">
+                {voiceMode && voice.supported && (
+                  <Button variant="outline" aria-pressed={voice.listening} className={cn("rounded-full", voice.listening && "border-star bg-star text-[#2b1d00] hover:bg-star/90")} onClick={voice.listening ? voice.stop : voice.start}>
+                    {voice.listening ? <Square className="size-4 fill-current" aria-hidden /> : <Mic className="size-4.5" aria-hidden />}
+                    {voice.listening ? t("voice.stop") : t("voice.record")}
+                  </Button>
+                )}
+                <span className={cn("flex h-5 items-center gap-0.5", !voice.listening && "invisible")} aria-hidden>
+                  {[60, 100, 45, 80, 55].map((h, i) => <span key={i} className="w-1 rounded-full bg-star" style={{ height: `${h}%`, animation: `wave ${0.5 + i * 0.09}s ease-in-out infinite` }} />)}
+                </span>
+                <Button className="ms-auto rounded-full" onClick={submit} disabled={busy || !answer.trim()}>{t("room.submit")}<SendHorizontal className="size-4 rtl:rotate-180" aria-hidden /></Button>
+              </div>
             </div>
-          )}
           </div>
-          <CameraPanel camera={camera} />
         </div>
       )}
-      {!completed && answered.length > 0 && (
-        <Button variant="ghost" disabled={pending || busy} onClick={() => startTransition(() => finishInterview(id))}>{t("room.finish")}</Button>
-      )}
-    </div>
+    </Scene>
   );
 }

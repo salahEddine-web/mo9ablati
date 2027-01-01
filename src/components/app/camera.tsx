@@ -114,21 +114,31 @@ export function useCamera(counting: boolean) {
   return { state, framed, video, start, stop, take };
 }
 
-export function CameraPanel({ camera: { state, framed, video, start, stop } }: { camera: ReturnType<typeof useCamera> }) {
+/** Image du candidat, en incrustation dans la scène. */
+export function CameraView({ camera: { state, framed, video } }: { camera: ReturnType<typeof useCamera> }) {
   const t = useTranslations("camera");
   const on = state === "on";
   return (
-    <div className="space-y-2">
-      <div className={cn("relative overflow-hidden rounded-[14px] border-2 bg-black", on ? (framed ? "border-success" : "border-star") : "hidden")}>
-        <video ref={video} muted playsInline aria-label={t("preview")} className="aspect-[4/3] w-full -scale-x-100 object-cover" />
-        {on && !framed && <p role="status" className="absolute inset-x-0 bottom-0 bg-warning p-2 text-center text-sm font-medium text-warning-foreground">{t("center")}</p>}
+    <div className={cn("w-28 shrink-0 sm:w-40 lg:w-56", !on && "hidden")}>
+      <div className={cn("pop overflow-hidden rounded-2xl border-2 bg-black transition-colors duration-500", framed ? "border-success" : "border-star")}>
+        <video ref={video} muted playsInline aria-label={t("preview")} className="aspect-[3/4] w-full -scale-x-100 object-cover sm:aspect-[4/3]" />
       </div>
+      {on && !framed && <p role="status" className="mt-1.5 rounded-lg bg-warning px-2 py-1 text-center text-xs font-medium text-warning-foreground">{t("center")}</p>}
+    </div>
+  );
+}
+
+export function CameraControl({ camera: { state, start, stop } }: { camera: ReturnType<typeof useCamera> }) {
+  const t = useTranslations("camera");
+  const on = state === "on";
+  return (
+    <div className="space-y-1.5">
       <Button variant="outline" disabled={state === "loading"} onClick={on ? stop : () => void start()}>
-        {on ? <CameraOff className="size-5" aria-hidden /> : <CameraIcon className="size-5" aria-hidden />}
+        {on ? <CameraOff className="size-4.5" aria-hidden /> : <CameraIcon className="size-4.5" aria-hidden />}
         {t(state === "loading" ? "loading" : on ? "off" : "on")}
       </Button>
       {(state === "denied" || state === "failed") && <p role="alert" className="text-sm text-danger">{t(state)}</p>}
-      <p className="text-xs text-muted-foreground">{t("consent")}</p>
+      <p className="max-w-xl text-xs text-muted-foreground">{t("consent")}</p>
     </div>
   );
 }

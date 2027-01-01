@@ -1,7 +1,8 @@
+import { BriefcaseBusiness, SlidersHorizontal } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { startInterview } from "@/app/actions/user";
 import { ActionForm } from "@/components/app/action-form";
-import { Card, PageHeader, Subtitle } from "@/components/ui/card";
+import { Card, CardHeader, PageHeader } from "@/components/ui/card";
 import { Choice, Field, Input, Textarea } from "@/components/ui/field";
 import { DIFFICULTIES, DURATIONS, LANGUAGES, MODES, STYLES, TYPES } from "@/lib/options";
 import { db } from "@/server/db";
@@ -20,15 +21,15 @@ export default async function NewInterview() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("nav.new")} subtitle={t("setup.left", { count: left })} />
-      <ActionForm action={startInterview} submit={t("setup.start")} className="grid items-start gap-3.5 xl:grid-cols-2">
+      <ActionForm action={startInterview} submit={t("setup.start")} sticky className="grid items-start gap-4 xl:grid-cols-2">
         <Card className="space-y-4">
-          <Subtitle>{t("setup.job")}</Subtitle>
+          <CardHeader title={t("setup.job")} icon={BriefcaseBusiness} />
           <Field label={t("setup.role")}><Input name="role" required maxLength={120} defaultValue={profile?.targetRole} /></Field>
           <Field label={optional(t("setup.company"))}><Input name="company" maxLength={120} /></Field>
-          <Field label={optional(t("setup.offer"))}><Textarea name="jobOffer" maxLength={8000} rows={10} /></Field>
+          <Field label={optional(t("setup.offer"))}><Textarea name="jobOffer" maxLength={8000} rows={4} className="field-sizing-content max-h-96 min-h-28 xl:min-h-60" /></Field>
         </Card>
-        <Card className="space-y-4">
-          <Subtitle>{t("setup.settings")}</Subtitle>
+        <Card className="space-y-5">
+          <CardHeader title={t("setup.settings")} icon={SlidersHorizontal} />
           {choice("type", t("setup.type"), TYPES, "MIXTE")}
           {choice("difficulty", t("setup.difficulty"), DIFFICULTIES, "DEBUTANT")}
           {choice("style", t("setup.style"), STYLES, "BIENVEILLANT")}

@@ -25,6 +25,7 @@ export function useVoice(language: Language, onText: (text: string) => void) {
   const [listening, setListening] = useState(false);
   const [failed, setFailed] = useState(false);
   const [noVoice, setNoVoice] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const recognition = useRef<Recognition | null>(null);
   const callback = useRef(onText);
   const player = useRef<HTMLAudioElement | null>(null);
@@ -35,6 +36,7 @@ export function useVoice(language: Language, onText: (text: string) => void) {
   // Coupe toute lecture en cours, y compris une voix encore en chargement.
   const silence = useCallback(() => {
     turn.current++;
+    setSpeaking(false);
     player.current?.pause();
     window.speechSynthesis?.cancel();
   }, []);
@@ -99,6 +101,9 @@ export function useVoice(language: Language, onText: (text: string) => void) {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = SPEECH_LANG[language];
         if (voice) utterance.voice = voice;
+        const spoken = (now: boolean) => () => void (mine === turn.current && setSpeaking(now));
+        utterance.onstart = spoken(true);
+        utterance.onend = utterance.onerror = spoken(false);
         synth.speak(utterance);
       };
       say();
@@ -126,7 +131,11 @@ export function useVoice(language: Language, onText: (text: string) => void) {
           if (audio) {
             const url = URL.createObjectURL(audio);
             const next = new Audio(url);
-            next.onended = () => URL.revokeObjectURL(url);
+            next.onplay = () => setSpeaking(true);
+            next.onended = () => {
+              URL.revokeObjectURL(url);
+              if (mine === turn.current) setSpeaking(false);
+            };
             player.current = next;
             setNoVoice(false);
             // Lecture automatique parfois bloquée : le bouton « Réécouter » reste disponible.
@@ -142,5 +151,5 @@ export function useVoice(language: Language, onText: (text: string) => void) {
     [browserSpeak, silence],
   );
 
-  return { supported: supported && !failed, noVoice, listening, start, stop, speak };
+  return { supported: supported && !failed, noVoice, listening, speaking, start, stop, speak };
 }
