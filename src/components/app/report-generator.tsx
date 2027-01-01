@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Scene, Title } from "@/components/ui/card";
 import { useRouter } from "@/i18n/routing";
+import { Star } from "./star";
 
 export function ReportGenerator({ id, status }: { id: string; status: "PENDING" | "FAILED" | null }) {
   const t = useTranslations();
@@ -38,15 +39,19 @@ export function ReportGenerator({ id, status }: { id: string; status: "PENDING" 
   }, [error, router]);
 
   return (
-    <Card className="space-y-3 text-center" aria-live="polite">
+    <Scene className="flex min-h-[60svh] flex-1 flex-col items-center justify-center gap-6 p-6 text-center" aria-live="polite">
+      <Star state={error ? "still" : "thinking"} className="size-32" />
       {error ? (
         <>
-          <p role="alert" className="text-danger">{t(`error.${error}`)}</p>
+          <p role="alert" className="max-w-md text-base text-danger">{t(`error.${error}`)}</p>
           <Button onClick={() => void generate()}>{t("common.retry")}</Button>
         </>
       ) : (
-        <p className="animate-pulse">{t("report.generating")}</p>
+        <>
+          <Title>{t("report.generating")}</Title>
+          <p className="max-w-sm text-base text-ink-muted">{t("report.wait")}</p>
+        </>
       )}
-    </Card>
+    </Scene>
   );
 }
