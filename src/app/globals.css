@@ -1,47 +1,66 @@
 @import "tailwindcss";
+@import "@fontsource-variable/readex-pro/wght.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --sidebar: #fafafa;
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+  --sidebar: #f4f5f9;
+  --background: #fbfbfd;
+  --foreground: #0b0d1c;
   --card: #ffffff;
-  --muted: #f5f5f5;
-  --muted-foreground: #666666;
-  --border: #e5e5e5;
-  --primary: #171717;
-  --primary-foreground: #fafafa;
-  --success: #047857;
-  --warning: #fef3c7;
-  --warning-foreground: #78350f;
-  --star: #f59e0b;
+  --muted: #eff1f7;
+  --muted-foreground: #5b6270;
+  --border: #e3e6ef;
+  --primary: #2338d9;
+  --primary-hover: #1b2cb4;
+  --primary-foreground: #ffffff;
+  --soft: #e9ecff;
+  --success: #08745a;
+  --warning: #fdf0cf;
+  --warning-foreground: #6b4300;
+  --star: #f5b301;
   --danger: #b91c1c;
-  --chart-1: #171717;
-  --chart-2: #7a7a7a;
-  --chart-3: #c2c2c2;
+  --chart-1: #2338d9;
+  --chart-2: #e08a00;
+  --chart-3: #0f8f7a;
+  --lift: 0 1px 2px rgb(11 13 28 / 0.04), 0 10px 28px -16px rgb(11 13 28 / 0.14);
+  /* Scène de l'entretien : sombre dans les deux thèmes. */
+  --ink: #0c1030;
+  --ink-soft: #1a2050;
+  --ink-foreground: #f4f5ff;
+  --ink-muted: #b9c0ea;
+  --tabs: 0px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  interpolate-size: allow-keywords;
 }
 .dark {
-  --sidebar: #0f0f0f;
-  --background: #161616;
-  --foreground: #fafafa;
-  --card: #1b1b1b;
-  --muted: #272727;
-  --muted-foreground: #a8a8a8;
-  --border: #2e2e2e;
-  --primary: #f5f5f5;
-  --primary-foreground: #171717;
-  --success: #34d399;
-  --warning: #3b2a08;
-  --warning-foreground: #fde68a;
-  --star: #fbbf24;
+  --sidebar: #090b16;
+  --background: #0e101e;
+  --foreground: #f3f4fb;
+  --card: #141728;
+  --muted: #1e2238;
+  --muted-foreground: #a3a9bb;
+  --border: #272c44;
+  --primary: #8492ff;
+  --primary-hover: #9ba6ff;
+  --primary-foreground: #0b0d1c;
+  --soft: #20264d;
+  --success: #3ed3a8;
+  --warning: #3a2a08;
+  --warning-foreground: #fbdf95;
+  --star: #f9c234;
   --danger: #fca5a5;
-  --chart-1: #f5f5f5;
-  --chart-2: #9a9a9a;
-  --chart-3: #595959;
+  --chart-1: #8492ff;
+  --chart-2: #d98a14;
+  --chart-3: #1fa38c;
+  --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --ink: #141a47;
+  --ink-soft: #232b66;
 }
 @theme inline {
-  --font-sans: var(--font-geist-sans), "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), "Readex Pro Variable", "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-display: "Readex Pro Variable", var(--font-geist-sans), "Segoe UI", "Noto Sans Arabic", system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -50,7 +69,9 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-soft: var(--soft);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
@@ -59,6 +80,19 @@
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --shadow-lift: var(--lift);
+  --ease-out: var(--ease);
+  --ease-spring: var(--spring);
+}
+
+/* Un champ atteint au clavier ne se cache ni sous l'en-tête, ni sous la barre d'onglets. */
+html { scroll-padding-top: 5rem; }
+@media (width < 64rem) {
+  html:has(.has-tabs) { scroll-padding-bottom: 11rem; }
 }
 body {
   background: var(--sidebar);
@@ -67,25 +101,161 @@ body {
   line-height: 1.5;
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
-progress {
-  appearance: none;
-  display: block;
-  height: 6px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 2px;
-  background: var(--muted);
+::selection { background: var(--primary); color: var(--primary-foreground); }
+[lang="ar"] .font-display { letter-spacing: 0; line-height: 1.4; }
+
+/* Barre d'onglets du téléphone : les pages réservent sa hauteur. */
+@media (width < 64rem) {
+  .has-tabs { --tabs: calc(4rem + env(safe-area-inset-bottom)); }
 }
-progress::-webkit-progress-bar { background: var(--muted); }
-progress::-webkit-progress-value { background: var(--primary); border-radius: 2px; }
-progress::-moz-progress-bar { background: var(--primary); border-radius: 2px; }
+
+/* Flèche des listes déroulantes. */
+.chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808799' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+}
+[dir="rtl"] .chevron { background-position: left 0.75rem center; }
+
+/* Motif étoile et croix, teinté par la couleur du texte. */
+.zellige {
+  --card: var(--ink-soft);
+  --muted: rgb(255 255 255 / 0.13);
+  --border: rgb(255 255 255 / 0.16);
+  --soft: rgb(255 255 255 / 0.12);
+  position: relative;
+  isolation: isolate;
+}
+.zellige::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: 0.09;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M96 48L81.9 62.1L81.9 81.9L62.1 81.9L48 96L33.9 81.9L14.1 81.9L14.1 62.1L0 48L14.1 33.9L14.1 14.1L33.9 14.1L48 0L62.1 14.1L81.9 14.1L81.9 33.9z' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M72 57.9L57.9 57.9L57.9 72L48 62.1L38.1 72L38.1 57.9L24 57.9L33.9 48L24 38.1L38.1 38.1L38.1 24L48 33.9L57.9 24L57.9 38.1L72 38.1L62.1 48z' fill='none' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E") center / 96px;
+  pointer-events: none;
+}
+
+/* ---------- Mouvement ---------- */
+@property --n { syntax: "<integer>"; initial-value: 0; inherits: false; }
+
+.page-in { animation: rise 0.45s var(--ease) backwards; }
+.rise { animation: rise 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.pop { animation: pop 0.6s var(--spring) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.bar-in { animation: bar-in 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.draw { animation: draw 1.3s var(--ease) both; }
+.word { animation: word 0.45s ease-out both; animation-delay: calc(var(--i, 0) * 45ms); }
+.count { --n: var(--to); counter-reset: n var(--n); animation: count 1.2s var(--ease) both; }
+.count::after { content: counter(n); }
+.shimmer { position: relative; overflow: hidden; background: var(--muted); }
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--card) 70%, transparent), transparent);
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes pop { from { opacity: 0; scale: 0.7; } }
+@keyframes bar-in { from { width: 0; } }
+@keyframes draw { from { stroke-dasharray: 0 100; } }
+@keyframes word { from { opacity: 0; } }
+@keyframes count { from { --n: 0; } }
+@keyframes shimmer { from { translate: -100%; } to { translate: 100%; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { translate: 0 100%; } }
+@keyframes drawer { from { translate: var(--from) 0; } }
+@keyframes dialog { from { opacity: 0; scale: 0.96; translate: 0 -8px; } }
+@keyframes breathe { 50% { scale: 1.05; } }
+@keyframes turn { to { rotate: 360deg; } }
+@keyframes halo { from { opacity: 0.7; scale: 0.72; } to { opacity: 0; scale: 1.5; } }
+@keyframes wave { 50% { scale: 1 0.25; } }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes burst { from { opacity: 1; translate: 0 0; rotate: 0deg; scale: 0.4; } 70% { opacity: 1; } to { opacity: 0; translate: var(--x) var(--y); rotate: var(--r); scale: 1; } }
+
+/* Ouverture et fermeture des fenêtres (Radix attend la fin de l'animation). */
+.anim-overlay[data-state="open"] { animation: fade 0.25s ease-out; }
+.anim-overlay[data-state="closed"] { animation: fade 0.18s ease-in reverse forwards; }
+.anim-dialog[data-state="open"] { animation: dialog 0.28s var(--ease); }
+.anim-dialog[data-state="closed"] { animation: dialog 0.16s ease-in reverse forwards; }
+.anim-drawer { --from: -100%; }
+[dir="rtl"] .anim-drawer { --from: 100%; }
+.anim-drawer[data-state="open"] { animation: drawer 0.38s var(--ease); }
+.anim-drawer[data-state="closed"] { animation: drawer 0.22s ease-in reverse forwards; }
+
+/* L'étoile : le recruteur. Elle respire, réfléchit, parle ou écoute. */
+.khatam { overflow: visible; }
+.khatam > * { transform-box: view-box; transform-origin: center; }
+.khatam .halo { opacity: 0; fill: none; stroke: currentColor; stroke-width: 1.5; }
+/* Au repos, seul l'élément entier bouge : le processeur graphique s'en charge, sans vider la batterie. */
+.khatam[data-state="idle"] { animation: breathe 5s ease-in-out infinite, turn 64s linear infinite; }
+.khatam[data-state="thinking"] .outer { animation: turn 5s linear infinite; }
+.khatam[data-state="thinking"] .mid { animation: turn 3s linear infinite reverse; }
+.khatam[data-state="thinking"] .core { animation: breathe 0.9s ease-in-out infinite; }
+.khatam[data-state="speaking"] .mid { animation: turn 14s linear infinite; }
+.khatam[data-state="speaking"] .halo { animation: halo 2.1s ease-out infinite; }
+.khatam[data-state="speaking"] .halo + .halo { animation-delay: 0.7s; }
+.khatam[data-state="speaking"] .halo + .halo + .halo { animation-delay: 1.4s; }
+.khatam[data-state="listening"] .outer { animation: breathe 1.4s ease-in-out infinite; }
+.khatam[data-state="listening"] .core { animation: breathe 0.7s ease-in-out infinite; }
+
+/* Fond glissant de l'élément choisi ; sans ancres CSS, l'élément garde son propre fond. */
+.slide { position: relative; isolation: isolate; anchor-scope: --chosen; }
+.slide-pill { display: none; }
+@supports (anchor-scope: --chosen) {
+  .slide-pill {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    margin: 0 !important;
+    top: anchor(--chosen top);
+    bottom: anchor(--chosen bottom);
+    left: anchor(--chosen left);
+    right: anchor(--chosen right);
+    transition: top 0.38s var(--ease), bottom 0.38s var(--ease), left 0.38s var(--ease), right 0.38s var(--ease);
+  }
+  .slide-item[aria-current="page"], input:checked + .slide-item { anchor-name: --chosen; background: transparent; border-color: transparent; }
+}
+
+/* Sections repliables */
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+details::details-content { height: 0; overflow: clip; transition: height 0.32s var(--ease), content-visibility 0.32s allow-discrete; }
+details[open]::details-content { height: auto; }
+details .turn { transition: rotate 0.3s var(--ease); }
+details[open] > summary .turn { rotate: 180deg; }
+
+/* Changement de thème : le nouveau thème s'étend depuis le bouton. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: reveal 0.55s var(--ease); }
+@keyframes reveal { from { clip-path: circle(0 at var(--at, 50% 0)); } to { clip-path: circle(150vmax at var(--at, 50% 0)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::details-content {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-play-state: running !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-new(root) { animation: none; }
+}
 @media print {
-  :root, .dark { --sidebar: #fff; --background: #fff; --foreground: #000; --card: #fff; --muted: #eee; --muted-foreground: #333; --border: #ccc; --primary: #000; --primary-foreground: #fff; }
-  header, footer, aside, .no-print { display: none !important; }
+  :root, .dark { --sidebar: #fff; --background: #fff; --foreground: #000; --card: #fff; --muted: #eee; --muted-foreground: #333; --border: #ccc; --lift: none; --ink: #fff; --ink-soft: #eee; --ink-foreground: #000; --ink-muted: #333; --primary: #2338d9; --soft: #e8ebff; --success: #08745a; --warning: #fdf0cf; --warning-foreground: #6b4300; --danger: #b3261e; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  * { print-color-adjust: exact; }
+  header, footer, aside, .no-print, summary .turn { display: none !important; }
   section { break-inside: avoid; }
+  details::details-content { content-visibility: visible !important; height: auto !important; }
 }
