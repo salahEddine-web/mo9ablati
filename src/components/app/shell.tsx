@@ -63,8 +63,8 @@ export function Shell({ user, groups, recent, collapsed, children }: Props) {
     />
   );
   const icon = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl transition-colors hover:bg-muted lg:size-9";
-  // Pendant un entretien, l'écran entier est à la conversation.
-  const inRoom = /^\/entretiens\/(?!nouveau)/.test(pathname);
+  // Pendant un entretien ou un jeu, l'écran entier est à l'activité.
+  const inRoom = /^\/(entretiens\/(?!nouveau)|entrainement\/jeux\/)/.test(pathname);
 
   return (
     <div className={cn("flex min-h-svh", !inRoom && "has-tabs")}>

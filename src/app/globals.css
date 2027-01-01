@@ -156,6 +156,9 @@ body {
 .word { animation: word 0.45s ease-out both; animation-delay: calc(var(--i, 0) * 45ms); }
 .count { --n: var(--to); counter-reset: n var(--n); animation: count 1.2s var(--ease) both; }
 .count::after { content: counter(n); }
+/* Temps qui s'écoule : se vide vers le début de la ligne. */
+.drain { transform-origin: left; animation: drain linear; }
+[dir="rtl"] .drain { transform-origin: right; }
 .shimmer { position: relative; overflow: hidden; background: var(--muted); }
 .shimmer::after {
   content: "";
@@ -169,6 +172,7 @@ body {
 @keyframes pop { from { opacity: 0; scale: 0.7; } }
 @keyframes bar-in { from { width: 0; } }
 @keyframes draw { from { stroke-dasharray: 0 100; } }
+@keyframes drain { to { scale: 0 1; } }
 @keyframes word { from { opacity: 0; } }
 @keyframes count { from { --n: 0; } }
 @keyframes shimmer { from { translate: -100%; } to { translate: 100%; } }
