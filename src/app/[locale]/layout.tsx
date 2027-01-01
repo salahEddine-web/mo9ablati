@@ -1,13 +1,13 @@
 import { GeistSans } from "geist/font/sans";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
-import { HeaderTools } from "@/components/app/header-tools";
-import { Logo } from "@/components/app/logo";
+import { LanguagePicker, ThemeToggle } from "@/components/app/header-tools";
 import { Shell, type NavGroup } from "@/components/app/shell";
+import { Logo } from "@/components/app/star";
 import { Button } from "@/components/ui/button";
 import { Link, routing } from "@/i18n/routing";
 import { isFakeAi } from "@/server/ai/client";
@@ -15,7 +15,29 @@ import { currentUser } from "@/server/guard";
 import { recentInterviews } from "@/server/services/interviews";
 import "../globals.css";
 
-export const metadata: Metadata = { title: "Mo9ablati", description: "Entraînement aux entretiens d'embauche avec un recruteur IA." };
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfbfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e101e" },
+  ],
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "home" });
+  const title = `Mo9ablati · ${t("title")}`;
+  const description = t("lead");
+  return {
+    title,
+    description,
+    openGraph: { type: "website", siteName: "Mo9ablati", title, description, locale },
+    twitter: { card: "summary_large_image", title, description },
+    appleWebApp: { title: "Mo9ablati", capable: true },
+  };
+}
 export const dynamic = "force-dynamic";
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
@@ -83,18 +105,33 @@ async function Workspace({ user, children }: { user: NonNullable<Awaited<ReturnT
 }
 
 async function Public({ children }: { children: React.ReactNode }) {
-  const t = await getTranslations("nav");
+  const t = await getTranslations();
+  const link = "flex min-h-11 items-center rounded-xl px-3 font-medium text-muted-foreground transition-colors hover:text-foreground";
   return (
-    <div className="mx-auto flex min-h-svh max-w-6xl flex-col px-4">
-      <header className="flex flex-wrap items-center justify-between gap-2 py-4">
-        <Link href="/" className="flex items-center gap-3 font-semibold"><Logo />Mo9ablati</Link>
-        <div className="flex items-center gap-1">
-          <HeaderTools />
-          <Button asChild variant="outline"><Link href="/connexion">{t("login")}</Link></Button>
+    <div className="flex min-h-svh flex-col bg-background">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4">
+          <Link href="/" className="group flex min-h-11 items-center gap-2.5 font-display text-base font-semibold"><Logo className="transition-transform duration-700 ease-out group-hover:rotate-45" />Mo9ablati</Link>
+          <nav className="ms-6 hidden lg:flex">
+            <Link href="/#etapes" className={link}>{t("home.how")}</Link>
+            <Link href="/#fonctions" className={link}>{t("home.features")}</Link>
+            <Link href="/#questions" className={link}>{t("home.faq")}</Link>
+          </nav>
+          <div className="ms-auto flex items-center gap-1">
+            <LanguagePicker />
+            <ThemeToggle className="max-sm:hidden" />
+            <Button asChild variant="outline" className="max-sm:px-3"><Link href="/connexion">{t("nav.login")}</Link></Button>
+          </div>
         </div>
       </header>
-      <main id="main" className="w-full min-w-0 flex-1 py-4">{children}</main>
-      <footer className="py-8 text-center text-xs text-muted-foreground"><Link href="/confidentialite" className="underline underline-offset-4">{t("privacy")}</Link></footer>
+      <main id="main" className="mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col px-4 py-6">{children}</main>
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-muted-foreground">
+          <p className="flex items-center gap-2 font-display font-semibold text-foreground"><Logo className="size-6" />Mo9ablati</p>
+          <Link href="/confidentialite" className="flex min-h-11 items-center underline underline-offset-4">{t("nav.privacy")}</Link>
+          <ThemeToggle className="ms-auto sm:hidden" />
+        </div>
+      </footer>
     </div>
   );
 }
